@@ -46,7 +46,7 @@ data/               # cached graphs and session data
 
 ## Team
 
-- Prasu
+- Lakshmi Prasanna
 - Abhinav
 
 ## Status
