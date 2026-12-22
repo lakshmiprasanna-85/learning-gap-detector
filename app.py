@@ -1,125 +1,863 @@
+import html
+import json
+import math
+from datetime import datetime
+
 import streamlit as st
 
 from agent import llm, storage
 from agent.agent import GapDetectorAgent
 
-st.set_page_config(page_title="Learning Gap Detector", page_icon="🧭")
+st.set_page_config(
+    page_title="Gap Detector",
+    page_icon=":material/hub:",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
-ICON = {"solid": "🟢", "shaky": "🟡", "weak": "🔴", "untested": "⚪"}
-COLOR = {"solid": "#2e7d32", "shaky": "#f9a825", "weak": "#c62828", "untested": "#757575"}
+e = html.escape
+
+
+def H(s):
+    """Collapse whitespace so Streamlit's markdown never treats HTML as a code block."""
+    return " ".join(s.split())
+
+
+# ----------------------------------------------------------------------
+# Theme
+# ----------------------------------------------------------------------
+LIGHT = dict(
+    bg="#e8eaf6",
+    shell="#fbfbff",
+    card="#ffffff",
+    line="#eaecf8",
+    text="#1c1b33",
+    muted="#76759a",
+    accent="#6c5ce7",
+    accent_soft="#f0eeff",
+    accent_line="#c9c3ff",
+    ink="#14132a",
+    ink_text="#ffffff",
+    good="#1c8f63",
+    good_bg="#dcf6ea",
+    warn="#9a6200",
+    warn_bg="#fff0cf",
+    bad="#d23761",
+    bad_bg="#ffe4eb",
+    idle="#7d7c9c",
+    idle_bg="#eeeef7",
+    shadow="0 10px 28px -16px rgba(76,60,190,.28)",
+    curve="#d6d9ee",
+)
+DARK = dict(
+    bg="#0e0d19",
+    shell="#16152a",
+    card="#1f1e37",
+    line="#2d2b4c",
+    text="#eeecff",
+    muted="#a3a1c7",
+    accent="#8a7dff",
+    accent_soft="#2a2750",
+    accent_line="#4a4390",
+    ink="#eeecff",
+    ink_text="#14132a",
+    good="#4fd1a1",
+    good_bg="#16382f",
+    warn="#f6c35a",
+    warn_bg="#3d3216",
+    bad="#ff7a9a",
+    bad_bg="#43192a",
+    idle="#a3a1c7",
+    idle_bg="#2a2945",
+    shadow="0 12px 30px -16px rgba(0,0,0,.7)",
+    curve="#24233f",
+)
+# colours used inside the gap-map graph
+GRAPH = {
+    "Light": dict(
+        solid="#2bb585",
+        shaky="#f6b73c",
+        weak="#ef5777",
+        untested="#c4c3dc",
+        edge="#a9a6d6",
+        shaky_text="#3a2a00",
+        text="#ffffff",
+    ),
+    "Dark": dict(
+        solid="#2bb585",
+        shaky="#f6b73c",
+        weak="#ef5777",
+        untested="#4a4870",
+        edge="#6f6ca8",
+        shaky_text="#3a2a00",
+        text="#ffffff",
+    ),
+}
+
+theme = st.session_state.get("theme_pick", "Light")
+PAL = DARK if theme == "Dark" else LIGHT
+
+
+def css_vars(p):
+    return (
+        ":root{" + ";".join(f"--{k.replace('_', '-')}:{v}" for k, v in p.items()) + "}"
+    )
+
+
+def bg_curves(color):
+    svg = (
+        "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' fill='none'>"
+        f"<path d='M-50 180 C 300 40, 520 260, 900 120 S 1500 40, 1700 200' stroke='{color}' stroke-width='1.5'/>"
+        f"<path d='M-50 820 C 250 700, 600 960, 980 860 S 1450 760, 1700 900' stroke='{color}' stroke-width='1.5'/>"
+        "</svg>"
+    )
+    return 'url("data:image/svg+xml;utf8,' + svg.replace("#", "%23") + '")'
+
+
+STATIC_CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.stApp [data-testid="stIconMaterial"], .stApp .material-icons { font-family: 'Material Symbols Rounded' !important; }
+
+#MainMenu, footer, [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"] { display: none !important; }
+
+.stApp { color: var(--text) !important; background-color: var(--bg) !important; background-size: cover; background-attachment: fixed; }
+.stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp span { color: inherit; }
+
+/* The white shell */
+[data-testid="stMainBlockContainer"] {
+  position: relative;
+  max-width: 1240px;
+  margin: 28px auto;
+  padding: 34px 38px 40px 118px !important;
+  background: var(--shell);
+  border: 1px solid var(--line);
+  border-radius: 34px;
+  box-shadow: 0 40px 90px -40px rgba(52, 40, 150, .35);
+}
+[data-testid="stVerticalBlock"] { gap: 1.1rem; }
+
+/* Purple rail */
+[data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] .rail) { position: static; height: 0; margin-bottom: -1.1rem; }
+.rail {
+  position: absolute; left: 16px; top: 16px; bottom: 16px; width: 70px;
+  background: #6c5ce7; border-radius: 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.rail-item {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  color: rgba(255,255,255,.72);
+}
+.rail-item.on { background: #fff; color: #5a49d8; box-shadow: 0 8px 18px -8px rgba(20,10,90,.55); }
+.rail-sep { flex: 1; }
+.rail svg, .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Top bar */
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; color: var(--text); }
+.brand .mark { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.brand .mark svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabs { display: flex; gap: 6px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tab.on { color: var(--accent); background: var(--accent-soft); }
+
+.st-key-themepill div[role="radiogroup"] {
+  display: inline-flex; gap: 0; padding: 4px; background: var(--accent-soft); border-radius: 12px; flex-direction: row;
+}
+.st-key-themepill label[data-testid="stRadioOption"] { margin: 0; padding: 6px 16px; border-radius: 9px; cursor: pointer; }
+.st-key-themepill label[data-testid="stRadioOption"] > div > div:first-child { display: none; }
+.st-key-themepill label[data-testid="stRadioOption"] p { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0; }
+.st-key-themepill label[data-testid="stRadioOption"][data-selected="true"] { background: var(--accent); }
+.st-key-themepill label[data-testid="stRadioOption"][data-selected="true"] p { color: #fff; }
+
+/* Headings */
+.hero { margin-bottom: 16px; }
+.hero.sm { margin-top: 14px; }
+.stApp .hero h1 { padding: 0 !important; margin: 0 0 10px !important; }
+.stApp .hero p { margin: 0 !important; }
+.hero h1 { font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -.03em; margin: 0 0 14px; color: var(--text); }
+.hero p { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 440px; margin: 0; }
+.hero.sm h1 { font-size: 32px; margin-bottom: 8px; }
+.hero.sm p { max-width: 620px; }
+
+/* Cards (both HTML cards and keyed Streamlit containers) */
+.card, [class*="st-key-card"] {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 22px 24px; box-shadow: var(--shadow);
+}
+.st-key-card-topic, .st-key-card-recent, .st-key-card-legend { min-height: 300px; }
+.st-key-card-topic { border: 1.5px dashed var(--accent-line); background: var(--accent-soft); box-shadow: none; }
+.card h3, .ctitle { font-size: 16px; font-weight: 700; margin: 0 0 14px; color: var(--text); letter-spacing: -.01em; }
+.csub { font-size: 13px; color: var(--muted); margin: -8px 0 14px; line-height: 1.5; }
+.muted { color: var(--muted); }
+
+/* Step cards on the start screen */
+.steps { margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stepcard { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 20px; box-shadow: var(--shadow); }
+.stepcard svg { width: 100%; height: 92px; display: block; margin-bottom: 12px; }
+.stepcard b { display: block; font-size: 15px; margin-bottom: 4px; color: var(--text); }
+.stepcard span { font-size: 12.5px; line-height: 1.5; color: var(--muted); display: block; }
+
+/* Chips and bars */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.bad  { background: var(--bad-bg);  color: var(--bad); }
+.chip.idle { background: var(--idle-bg); color: var(--idle); }
+.chip.accent { background: var(--accent-soft); color: var(--accent); }
+.bar { height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 99px; }
+
+.mrow { display: grid; grid-template-columns: 1fr 84px auto; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.mrow:first-of-type { border-top: 0; padding-top: 0; }
+.mname { font-size: 14px; font-weight: 600; color: var(--text); }
+.srow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.srow:first-of-type { border-top: 0; padding-top: 0; }
+.srow b { display: block; font-size: 14px; color: var(--text); }
+.srow small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.lrow { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.lrow .chip { min-width: 84px; justify-content: center; }
+
+/* Ring stat cards */
+.rings { margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ringcard { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px 20px; box-shadow: var(--shadow); }
+.ringcard svg { width: 68px; height: 68px; flex: none; }
+.ringtxt { font-size: 13px; font-weight: 800; fill: var(--text); }
+.rlabel { font-size: 15px; font-weight: 700; color: var(--text); }
+.rsub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+/* Question */
+.qtext { font-size: 24px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; margin: 14px 0 18px; color: var(--text); }
+.qtext.sm { font-size: 17px; margin: 14px 0 10px; }
+.crumb { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.st-key-quizopts, .st-key-quizopts [data-testid="stElementContainer"], .st-key-quizopts [data-testid="stRadio"], .st-key-quizopts [data-testid="stRadioGroup"], .st-key-quizopts [data-testid="stRadioGroup"] > div { width: 100% !important; }
+.st-key-quizopts div[role="radiogroup"] { flex-direction: column; align-items: stretch; gap: 10px; }
+.st-key-quizopts label[data-testid="stRadioOption"] > div { width: 100%; }
+.st-key-quizopts label[data-testid="stRadioOption"] {
+  width: 100%; margin: 0; padding: 14px 18px; border: 1.5px solid var(--line); border-radius: 16px;
+  background: var(--card); cursor: pointer; transition: border-color .15s, background .15s;
+}
+.st-key-quizopts label[data-testid="stRadioOption"] > div > div:first-child { display: none; }
+.st-key-quizopts label[data-testid="stRadioOption"] p { font-size: 15px; font-weight: 600; color: var(--text); margin: 0; }
+.st-key-quizopts label[data-testid="stRadioOption"]:hover { border-color: var(--accent-line); }
+.st-key-quizopts label[data-testid="stRadioOption"][data-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+.result { display: flex; align-items: center; gap: 12px; }
+.result .badge { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; }
+.result .badge svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.result.good .badge { background: var(--good-bg); color: var(--good); }
+.result.bad .badge { background: var(--bad-bg); color: var(--bad); }
+.result b { font-size: 18px; color: var(--text); }
+.answers { display: grid; gap: 8px; margin: 14px 0; font-size: 14px; }
+.answers div { display: flex; gap: 10px; align-items: baseline; color: var(--muted); }
+.answers strong { color: var(--text); }
+.explain { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: var(--text); margin-bottom: 8px; }
+
+.rootitem { padding: 12px 0; border-top: 1px solid var(--line); }
+.rootitem:first-of-type { border-top: 0; padding-top: 0; }
+.rootitem b { font-size: 15px; margin-left: 10px; color: var(--text); }
+.rootitem p { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 8px 0 0; }
+.arrow { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pair { display: flex; align-items: center; gap: 8px; }
+
+/* Inputs */
+[data-testid="stTextInputRootElement"] { background: var(--card) !important; border: 1.5px solid var(--line) !important; border-radius: 14px !important; }
+[data-testid="stTextInputRootElement"] * { background: transparent !important; border-color: transparent !important; }
+[data-testid="stTextInputRootElement"]:focus-within { border-color: var(--accent) !important; }
+[data-testid="stTextInput"] input { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; font-size: 15px; font-weight: 600; padding: 12px 14px; }
+[data-testid="stTextInput"] input::placeholder { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; font-weight: 500; }
+
+/* Buttons */
+.stApp button[kind], .stApp [data-testid^="stBaseButton"] {
+  border-radius: 14px; font-weight: 700; padding: 10px 20px; min-height: 44px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--text); transition: filter .15s, border-color .15s;
+}
+.stApp [data-testid^="stBaseButton"] p { color: inherit; font-size: 14px; font-weight: 700; }
+.stApp button[data-testid="stBaseButton-secondary"]:hover { border-color: var(--accent-line); color: var(--accent); }
+.stApp button[data-testid="stBaseButton-primary"] { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 10px 20px -10px var(--accent); }
+.stApp button[data-testid="stBaseButton-primary"] p { color: #fff; }
+.stApp button[data-testid="stBaseButton-primary"]:hover { filter: brightness(1.08); color: #fff; }
+.stApp button[data-testid^="stBaseButton"]:disabled { opacity: .45; box-shadow: none; }
+.stApp .st-key-newbtn button[data-testid^="stBaseButton"] { background: var(--ink); border-color: var(--ink); color: var(--ink-text); box-shadow: none; }
+.stApp .st-key-newbtn button[data-testid^="stBaseButton"] p { color: var(--ink-text); }
+.stApp .st-key-chips button[data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--accent-line); }
+.stApp .st-key-chips button[data-testid^="stBaseButton"] p { font-size: 13px; color: var(--accent); }
+
+[data-testid="stAlert"] { border-radius: 16px; }
+[data-testid="stGraphVizChart"] svg { max-width: 100%; height: auto; }
+[data-testid="stGraphVizChart"] { overflow-x: auto; }
+
+@media (max-width: 1000px) {
+  [data-testid="stMainBlockContainer"] { padding: 24px 20px 30px 20px !important; margin: 10px; border-radius: 24px; }
+  .rail { display: none; }
+  .steps, .rings { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 34px; }
+  .tabs { display: none; }
+}
+"""
+
+st.markdown(
+    "<style>"
+    + css_vars(PAL)
+    + STATIC_CSS
+    + f".stApp{{background-image:{bg_curves(PAL['curve'])} !important;}}</style>",
+    unsafe_allow_html=True,
+)
+
+# ----------------------------------------------------------------------
+# Small building blocks
+# ----------------------------------------------------------------------
+ICONS = {
+    "home": '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    "quiz": '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    "map": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+    "repeat": '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    "check": '<polyline points="5 12.5 10 17.5 19 7"/>',
+    "cross": '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
+    "arrow": '<line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>',
+}
+
+
+def svg(name, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<svg viewBox="0 0 24 24"{c}>{ICONS[name]}</svg>'
+
+
+def chip(text, kind):
+    return f'<span class="chip {kind}">{e(text)}</span>'
+
+
+STATUS_CHIP = {
+    "solid": ("Solid", "good"),
+    "shaky": ("Shaky", "warn"),
+    "weak": ("Weak", "bad"),
+    "untested": ("Not tested", "idle"),
+}
+
+
+def status_chip(status):
+    label, kind = STATUS_CHIP[status]
+    return chip(label, kind)
+
+
+def ring(pct, color, label, sub):
+    r = 27
+    c = 2 * math.pi * r
+    off = c * (1 - max(0, min(100, pct)) / 100)
+    return H(f"""
+    <div class="ringcard">
+      <svg viewBox="0 0 68 68">
+        <circle cx="34" cy="34" r="{r}" fill="none" style="stroke:var(--line)" stroke-width="7"/>
+        <circle cx="34" cy="34" r="{r}" fill="none" style="stroke:{color}" stroke-width="7" stroke-linecap="round"
+                stroke-dasharray="{c:.1f}" stroke-dashoffset="{off:.1f}" transform="rotate(-90 34 34)"/>
+        <text x="34" y="39" text-anchor="middle" class="ringtxt">{int(round(pct))}%</text>
+      </svg>
+      <div><div class="rlabel">{e(label)}</div><div class="rsub">{e(sub)}</div></div>
+    </div>""")
+
+
+def hero(title, sub, small=False):
+    cls = "hero sm" if small else "hero"
+    st.markdown(
+        H(f'<div class="{cls}"><h1>{e(title)}</h1><p>{e(sub)}</p></div>'),
+        unsafe_allow_html=True,
+    )
 
 
 def cname(agent, cid):
     return agent.concepts[cid]["name"]
 
 
-def legend():
-    st.caption("🟢 solid   ·   🟡 shaky   ·   🔴 weak   ·   ⚪ not tested")
+def reset_session():
+    for k in ("agent", "feedback"):
+        st.session_state.pop(k, None)
+
+
+def show_graph(dot):
+    for kw in ({"width": "stretch"}, {"use_container_width": True}, {}):
+        try:
+            st.graphviz_chart(dot, **kw)
+            return
+        except TypeError:
+            continue
 
 
 def gap_map_dot(agent):
-    """Graphviz description of the concept graph, coloured by mastery status."""
+    g = GRAPH[theme]
+    roots = (
+        set(agent.report()["roots"])
+        if agent.phase in ("report", "retest", "done")
+        else set()
+    )
     lines = [
         "digraph G {",
+        "bgcolor=transparent;",
         "rankdir=LR;",
-        'node [shape=box, style="rounded,filled", fontcolor=white, fontname=Helvetica, margin="0.2,0.1"];',
+        "nodesep=0.32;",
+        "ranksep=0.65;",
+        'node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, margin="0.22,0.12", penwidth=0];',
+        f'edge [color="{g["edge"]}", arrowsize=0.7, penwidth=1.4];',
     ]
     for cid, c in agent.concepts.items():
         status = agent.tracker.status(cid)
+        font = g["shaky_text"] if status == "shaky" else g["text"]
+        extra = (
+            f', peripheries=2, color="{g["weak"]}", penwidth=2' if cid in roots else ""
+        )
         label = c["name"].replace('"', "'")
-        lines.append(f'"{cid}" [label="{label}", fillcolor="{COLOR[status]}"];')
+        lines.append(
+            f'"{cid}" [label="{label}", fillcolor="{g[status]}", fontcolor="{font}"{extra}];'
+        )
         for p in c["prerequisites"]:
             lines.append(f'"{p}" -> "{cid}";')
     lines.append("}")
     return "\n".join(lines)
 
 
+def legend_chips():
+    return " ".join(status_chip(s) for s in ("solid", "shaky", "weak", "untested"))
+
+
+# ----------------------------------------------------------------------
+# Illustrations for the start screen
+# ----------------------------------------------------------------------
+INK = "var(--text)"
+SOFT = "var(--accent-soft)"
+ACC = "var(--accent)"
+SUN = "#ffc857"
+
+ILL_PROBE = H(f"""
+<svg viewBox="0 0 120 84" fill="none">
+  <rect x="20" y="8" width="80" height="68" rx="12" style="fill:{SOFT};stroke:{INK}" stroke-width="2"/>
+  <circle cx="36" cy="26" r="6" style="fill:{SUN};stroke:{INK}" stroke-width="2"/>
+  <rect x="50" y="22" width="38" height="8" rx="4" style="fill:var(--card);stroke:{INK}" stroke-width="2"/>
+  <circle cx="36" cy="46" r="6" style="fill:var(--card);stroke:{INK}" stroke-width="2"/>
+  <rect x="50" y="42" width="28" height="8" rx="4" style="fill:var(--card);stroke:{INK}" stroke-width="2"/>
+  <circle cx="36" cy="64" r="6" style="fill:var(--card);stroke:{INK}" stroke-width="2"/>
+  <rect x="50" y="60" width="34" height="8" rx="4" style="fill:var(--card);stroke:{INK}" stroke-width="2"/>
+  <path d="M32.5 26l2.5 2.5 4-5" style="stroke:{INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>""")
+
+ILL_DETECT = H(f"""
+<svg viewBox="0 0 120 84" fill="none">
+  <path d="M60 22L32 58M60 22L88 58M32 58L60 66M88 58L60 66" style="stroke:{INK}" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="60" cy="20" r="12" style="fill:#ffd9e1;stroke:{INK}" stroke-width="2"/>
+  <circle cx="60" cy="20" r="18" stroke="#ef5777" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="32" cy="58" r="10" style="fill:{SOFT};stroke:{INK}" stroke-width="2"/>
+  <circle cx="88" cy="58" r="10" style="fill:{SOFT};stroke:{INK}" stroke-width="2"/>
+  <circle cx="60" cy="68" r="8" style="fill:{SUN};stroke:{INK}" stroke-width="2"/>
+</svg>""")
+
+ILL_LOOP = H(f"""
+<svg viewBox="0 0 120 84" fill="none">
+  <path d="M84 30a28 28 0 0 0-48-6" style="stroke:{INK}" stroke-width="2" stroke-linecap="round"/>
+  <polyline points="34 10 36 24 50 24" style="stroke:{INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 54a28 28 0 0 0 48 6" style="stroke:{INK}" stroke-width="2" stroke-linecap="round"/>
+  <polyline points="86 74 84 60 70 60" style="stroke:{INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="42" r="14" style="fill:{SUN};stroke:{INK}" stroke-width="2"/>
+  <path d="M53 42l5 5 9-10" style="stroke:{INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>""")
+
+
+# ----------------------------------------------------------------------
+# Shell: rail and top bar
+# ----------------------------------------------------------------------
+def current_stage():
+    agent = st.session_state.get("agent")
+    if agent is None:
+        return "start"
+    return {
+        "diagnostic": "diagnostic",
+        "report": "report",
+        "retest": "retest",
+        "done": "retest",
+    }[agent.phase]
+
+
+STAGES = [
+    ("start", "home", "Start"),
+    ("diagnostic", "quiz", "Diagnostic"),
+    ("report", "map", "Gap map"),
+    ("retest", "repeat", "Re-test"),
+]
+
+
+def render_shell():
+    stage = current_stage()
+    rail = "".join(
+        f'<div class="rail-item{" on" if key == stage else ""}" title="{label}">{svg(icon)}</div>'
+        for key, icon, label in STAGES
+    )
+    st.markdown(H(f'<div class="rail">{rail}</div>'), unsafe_allow_html=True)
+
+    with st.container(key="topbar"):
+        c1, c2, c3 = st.columns([3, 5, 4], vertical_alignment="center")
+        with c1:
+            st.markdown(
+                H(
+                    f'<div class="brand"><span class="mark">{svg("map")}</span>Gap Detector</div>'
+                ),
+                unsafe_allow_html=True,
+            )
+        with c2:
+            tabs = "".join(
+                f'<span class="tab{" on" if key == stage else ""}">{svg(icon)}{label}</span>'
+                for key, icon, label in STAGES[1:]
+            )
+            st.markdown(H(f'<div class="tabs">{tabs}</div>'), unsafe_allow_html=True)
+        with c3:
+            a, b = st.columns([1, 1], vertical_alignment="center")
+            with a:
+                with st.container(key="themepill"):
+                    st.radio(
+                        "Theme",
+                        ["Light", "Dark"],
+                        horizontal=True,
+                        key="theme_pick",
+                        label_visibility="collapsed",
+                    )
+            with b:
+                if "agent" in st.session_state:
+                    with st.container(key="newbtn"):
+                        st.button("New session", on_click=reset_session)
+
+
 # ----------------------------------------------------------------------
 # Screens
 # ----------------------------------------------------------------------
-def start_screen():
-    st.write("Find out *why* you are stuck, not just what you got wrong.")
-    topic = st.text_input("What are you studying?", value="Python basics")
-    st.caption("Demo mode: only 'Python basics' has sample questions until the Gemini part is connected.")
+def recent_sessions(n=3):
+    try:
+        with open(storage.PATH, "r", encoding="utf-8") as f:
+            return json.load(f)[-n:][::-1]
+    except Exception:
+        return []
 
-    if st.button("Start diagnostic", disabled=not topic.strip()):
-        try:
-            st.session_state.agent = GapDetectorAgent(topic.strip())
-            st.session_state.feedback = None
-            st.rerun()
-        except Exception as e:
-            st.error(f"Could not start: {e}")
+
+def session_row(s):
+    before = s.get("before") or {}
+    after = s.get("after") or {}
+    weak = [c for c, v in before.items() if v.get("status") == "weak"]
+    closed = [c for c in weak if (after.get(c) or {}).get("status") == "solid"]
+    if not weak:
+        label, kind = "No gaps found", "good"
+    else:
+        label = f"{len(closed)} of {len(weak)} gaps closed"
+        kind = "good" if len(closed) == len(weak) else ("warn" if closed else "idle")
+    try:
+        when = datetime.strptime(s["saved_at"], "%Y-%m-%d %H:%M:%S").strftime(
+            "%d %b, %I:%M %p"
+        )
+    except Exception:
+        when = s.get("saved_at", "")
+    return H(
+        f'<div class="srow"><div><b>{e(s.get("topic", ""))}</b><small>{e(when)}</small></div>{chip(label, kind)}</div>'
+    )
+
+
+def pick_topic(t):
+    st.session_state.topic = t
+
+
+def start_screen():
+    st.session_state.setdefault("topic", "Python basics")
+    demo = hasattr(llm, "_QUESTION_BANK")
+
+    left, right = st.columns([5, 7], vertical_alignment="center")
+    with left:
+        hero(
+            "Find the gap behind the mistake.",
+            "Answer a short quiz that adapts as you go. Every wrong answer is traced back to the concept it depends on.",
+        )
+    with right:
+        st.markdown(
+            H(f"""
+        <div class="steps">
+          <div class="stepcard">{ILL_PROBE}<b>Probe</b><span>A short quiz that adapts to each answer.</span></div>
+          <div class="stepcard">{ILL_DETECT}<b>Detect</b><span>Wrong answers are traced back to the root concept.</span></div>
+          <div class="stepcard">{ILL_LOOP}<b>Close the loop</b><span>Re-test only what was weak and watch it improve.</span></div>
+        </div>"""),
+            unsafe_allow_html=True,
+        )
+
+    c1, c2, c3 = st.columns([5, 4, 3])
+    with c1:
+        with st.container(key="card-topic"):
+            st.markdown(
+                '<div class="ctitle">What are you studying?</div>',
+                unsafe_allow_html=True,
+            )
+            topic = st.text_input(
+                "Topic",
+                key="topic",
+                label_visibility="collapsed",
+                placeholder="For example, SQL joins",
+            )
+            suggestions = (
+                ["Python basics"]
+                if demo
+                else ["Python basics", "SQL joins", "Photosynthesis", "Newton's laws"]
+            )
+            with st.container(key="chips"):
+                for i in range(0, len(suggestions), 2):
+                    cols = st.columns(2)
+                    for col, t in zip(cols, suggestions[i : i + 2]):
+                        with col:
+                            st.button(
+                                t, key=f"chip_{t}", on_click=pick_topic, args=(t,)
+                            )
+            if demo:
+                st.markdown(
+                    '<div class="csub">Sample questions only cover Python basics until the Gemini part is connected.</div>',
+                    unsafe_allow_html=True,
+                )
+            if st.button(
+                "Start diagnostic", type="primary", disabled=not topic.strip()
+            ):
+                try:
+                    st.session_state.agent = GapDetectorAgent(topic.strip())
+                    st.session_state.feedback = None
+                    st.rerun()
+                except Exception as ex:
+                    st.error(f"Could not start the diagnostic: {ex}")
+
+    with c2:
+        with st.container(key="card-recent"):
+            st.markdown(
+                '<div class="ctitle">Recent sessions</div>', unsafe_allow_html=True
+            )
+            sessions = recent_sessions()
+            if sessions:
+                st.markdown(
+                    "".join(session_row(s) for s in sessions), unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    '<div class="csub" style="margin:0">Nothing yet. Finish a re-test and the result shows up here.</div>',
+                    unsafe_allow_html=True,
+                )
+
+    with c3:
+        with st.container(key="card-legend"):
+            st.markdown(
+                '<div class="ctitle">Reading the map</div>', unsafe_allow_html=True
+            )
+            rows = [
+                ("solid", "Answered right, or assumed from a harder answer."),
+                ("shaky", "Mixed answers. Needs one more check."),
+                ("weak", "Answered wrong."),
+                ("untested", "Not asked."),
+            ]
+            st.markdown(
+                "".join(
+                    H(f'<div class="lrow">{status_chip(s)}<span>{e(t)}</span></div>')
+                    for s, t in rows
+                ),
+                unsafe_allow_html=True,
+            )
+
+
+def mastery_card(agent):
+    rows = []
+    for cid in agent.order:
+        status = agent.tracker.status(cid)
+        score = agent.tracker.score[cid] if status != "untested" else 0
+        color = {
+            "solid": "var(--good)",
+            "shaky": "#f6b73c",
+            "weak": "var(--bad)",
+            "untested": "var(--line)",
+        }[status]
+        label = status_chip(status)
+        if cid in agent.tracker.inferred:
+            label = chip("Assumed", "good")
+        rows.append(
+            H(
+                f"""
+        <div class="mrow"><div class="mname">{e(cname(agent, cid))}</div>
+        <div class="bar"><i style="width:{score * 100:.0f}%;background:{color}"></i></div>{label}</div>"""
+            )
+        )
+    st.markdown(
+        '<div class="ctitle">Your mastery so far</div>' + "".join(rows),
+        unsafe_allow_html=True,
+    )
+
+
+def next_question():
+    st.session_state.feedback = None
 
 
 def quiz_screen(agent):
     fb = st.session_state.get("feedback")
-
-    # Show the result of the last answer first
-    if fb:
-        if fb["correct"]:
-            st.success("Correct! ✅")
-        else:
-            st.error(f"Not quite. The correct answer is: {fb['correct_answer']}")
-        if fb["explanation"]:
-            st.info(fb["explanation"])
-        if st.button("Next"):
-            st.session_state.feedback = None
+    q = None
+    if not fb:
+        q = agent.get_question()
+        if q is None:
             st.rerun()
-        return
+            return
 
-    q = agent.get_question()
-    if q is None:
-        st.rerun()      # the phase just changed (e.g. diagnostic finished)
-        return
+    phase_label = "Diagnostic" if agent.phase == "diagnostic" else "Re-test"
+    answered = [h for h in agent.history if h["phase"] == agent.phase]
+    number = len(answered) if fb else len(answered) + 1
+    hero(
+        f"{phase_label}: question {number}",
+        "Pick the best answer. Concepts you already know are skipped, and a wrong answer sends us back to check what it relies on.",
+        small=True,
+    )
 
-    label = "Diagnostic" if agent.phase == "diagnostic" else "Re-test"
-    done = sum(1 for h in agent.history if h["phase"] == agent.phase)
-    st.caption(f"{label} · question {done + 1} · concept: {cname(agent, q['concept_id'])}")
+    left, right = st.columns([7, 4])
+    with left:
+        with st.container(key="card-quiz"):
+            if fb:
+                cls, icon, title = (
+                    ("good", "check", "Correct")
+                    if fb["correct"]
+                    else ("bad", "cross", "Not quite")
+                )
+                st.markdown(
+                    H(
+                        f"""
+                <div class="crumb">{chip(fb["concept"], "accent")}</div>
+                <div class="qtext sm">{e(fb["question"])}</div>
+                <div class="result {cls}"><span class="badge">{svg(icon)}</span><b>{title}</b></div>
+                <div class="answers">
+                  <div>Your answer <strong>{e(str(fb["choice"]))}</strong></div>
+                  <div>Correct answer <strong>{e(str(fb["correct_answer"]))}</strong></div>
+                </div>
+                {'<div class="explain">' + e(fb["explanation"]) + '</div>' if fb["explanation"] else ''}"""
+                    ),
+                    unsafe_allow_html=True,
+                )
+                st.button("Next question", type="primary", on_click=next_question)
+            else:
+                level = (
+                    "Easier question"
+                    if q.get("difficulty", 1) == 1
+                    else "Harder question"
+                )
+                st.markdown(
+                    H(f"""
+                <div class="crumb">{chip(cname(agent, q["concept_id"]), "accent")}{chip(level, "idle")}</div>
+                <div class="qtext">{e(q["question"])}</div>"""),
+                    unsafe_allow_html=True,
+                )
+                with st.container(key="quizopts"):
+                    choice = st.radio(
+                        "Answer",
+                        q["options"],
+                        index=None,
+                        key=f"radio_{q['id']}",
+                        label_visibility="collapsed",
+                    )
+                if st.button("Submit answer", type="primary", disabled=choice is None):
+                    result = agent.submit_answer(choice)
+                    st.session_state.feedback = {
+                        **result,
+                        "question": q["question"],
+                        "choice": choice,
+                    }
+                    st.rerun()
 
-    st.subheader(q["question"])
-    choice = st.radio("Pick one:", q["options"], index=None, key=f"radio_{q['id']}")
-
-    if st.button("Submit", disabled=choice is None):
-        st.session_state.feedback = agent.submit_answer(choice)
-        st.rerun()
+    with right:
+        with st.container(key="card-mastery"):
+            mastery_card(agent)
 
 
 def report_screen(agent):
     rep = agent.report()
+    total = len(agent.order)
+    solid = sum(1 for s in rep["status"].values() if s == "solid")
+    weak = len(rep["weak"])
+    answered = len(agent.history)
+    right_n = sum(1 for h in agent.history if h["correct"])
 
-    st.header("Your gap map")
-    legend()
-    st.graphviz_chart(gap_map_dot(agent))
-    st.caption("Arrows point from a prerequisite to the concept that builds on it.")
-
-    if not rep["weak"]:
-        st.success("No gaps found. Nice work!")
+    if weak:
+        names = ", ".join(cname(agent, c) for c in rep["roots"])
+        hero(
+            "Your gap map",
+            f"{weak} of {total} concepts are weak. Start with {names}, because the others lean on it.",
+            small=True,
+        )
     else:
-        st.subheader("Root gaps: fix these first")
-        for cid in rep["roots"]:
-            st.error(f"🔴 {cname(agent, cid)}")
-            st.write(llm.explain_concept(cname(agent, cid), "root gap"))
+        hero(
+            "Your gap map",
+            "No gaps found. Every concept checked out as solid.",
+            small=True,
+        )
+
+    st.markdown(
+        '<div class="rings">'
+        + ring(
+            solid / total * 100, "var(--good)", "Solid", f"{solid} of {total} concepts"
+        )
+        + ring(weak / total * 100, "var(--bad)", "Weak", f"{weak} of {total} concepts")
+        + ring(
+            (right_n / answered * 100) if answered else 0,
+            "var(--accent)",
+            "Correct answers",
+            f"{right_n} of {answered} questions",
+        )
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+    left, right = st.columns([7, 4])
+    with left:
+        with st.container(key="card-map"):
+            st.markdown(
+                H(
+                    f'<div class="ctitle">Concept map</div><div class="csub">Arrows point from a prerequisite to the concept built on it. A double outline marks a root gap.</div><div style="margin-bottom:6px">{legend_chips()}</div>'
+                ),
+                unsafe_allow_html=True,
+            )
+            show_graph(gap_map_dot(agent))
+    with right:
+        with st.container(key="card-roots"):
+            if rep["roots"]:
+                items = "".join(
+                    H(
+                        f'<div class="rootitem">{chip("Root gap", "bad")}<b>{e(cname(agent, c))}</b><p>{e(llm.explain_concept(cname(agent, c), "root gap"))}</p></div>'
+                    )
+                    for c in rep["roots"]
+                )
+                st.markdown(
+                    '<div class="ctitle">Fix these first</div>' + items,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="ctitle">Nothing to fix</div><div class="csub" style="margin:0">You can start a new session on another topic.</div>',
+                    unsafe_allow_html=True,
+                )
+            if rep["weak"]:
+                st.button(
+                    "Practice my gaps", type="primary", on_click=agent.start_retest
+                )
 
         if rep["downstream"]:
-            st.subheader("Weak because of the gaps above")
-            for cid, causes in rep["downstream"].items():
-                names = ", ".join(cname(agent, c) for c in causes)
-                st.warning(f"{cname(agent, cid)} is likely weak because of: {names}")
+            with st.container(key="card-downstream"):
+                items = "".join(
+                    H(
+                        f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>Depends on {e(", ".join(cname(agent, p) for p in causes))}</small></div>{chip("Weak", "bad")}</div>'
+                    )
+                    for c, causes in rep["downstream"].items()
+                )
+                st.markdown(
+                    '<div class="ctitle">Weak because of those</div>' + items,
+                    unsafe_allow_html=True,
+                )
 
-    if rep["inferred"]:
-        names = ", ".join(cname(agent, c) for c in rep["inferred"])
-        st.caption(f"Assumed solid because you answered a harder question correctly: {names}")
-
-    col1, col2 = st.columns(2)
-    with col1:
-        if rep["weak"] and st.button("Practice my gaps (re-test)"):
-            agent.start_retest()
-            st.session_state.feedback = None
-            st.rerun()
-    with col2:
-        if st.button("Start over"):
-            st.session_state.clear()
-            st.rerun()
+        if rep["inferred"]:
+            names = ", ".join(cname(agent, c) for c in rep["inferred"])
+            st.markdown(
+                H(
+                    f'<div class="card"><div class="ctitle">Assumed solid</div><div class="csub" style="margin:0">You answered a harder question correctly, so we did not ask about {e(names)}.</div></div>'
+                ),
+                unsafe_allow_html=True,
+            )
 
 
 def final_screen(agent):
@@ -127,43 +865,87 @@ def final_screen(agent):
         try:
             storage.save_session(agent)
         except Exception:
-            pass        # saving is a bonus, never crash the app for it
+            pass  # saving is a bonus, never crash the app for it
         agent.saved = True
 
-    st.header("Re-test results")
-    legend()
-    st.graphviz_chart(gap_map_dot(agent))
+    weak_before = [c for c, v in agent.before.items() if v["status"] == "weak"]
+    now = {c: agent.tracker.status(c) for c in weak_before}
+    closed = [c for c in weak_before if now[c] == "solid"]
+    improving = [c for c in weak_before if now[c] == "shaky"]
+    still = [c for c in weak_before if now[c] == "weak"]
+    n = max(1, len(weak_before))
 
-    st.subheader("Did the gaps close?")
-    for cid, before in agent.before.items():
-        if before["status"] != "weak":
-            continue
-        after = agent.tracker.status(cid)
-        line = f"**{cname(agent, cid)}**: {ICON['weak']} → {ICON[after]}"
-        if after == "solid":
-            st.success(f"{line}  Gap closed ✅")
-        elif after == "shaky":
-            st.info(f"{line}  Improving. One more correct answer would close it.")
-        else:
-            st.warning(f"{line}  Still weak. Worth another look.")
+    hero(
+        "Re-test results",
+        f"{len(closed)} of {len(weak_before)} gaps closed.",
+        small=True,
+    )
+    st.markdown(
+        '<div class="rings">'
+        + ring(
+            len(closed) / n * 100,
+            "var(--good)",
+            "Closed",
+            f"{len(closed)} of {len(weak_before)} gaps",
+        )
+        + ring(
+            len(improving) / n * 100,
+            "#f6b73c",
+            "Improving",
+            f"{len(improving)} of {len(weak_before)} gaps",
+        )
+        + ring(
+            len(still) / n * 100,
+            "var(--bad)",
+            "Still weak",
+            f"{len(still)} of {len(weak_before)} gaps",
+        )
+        + "</div>",
+        unsafe_allow_html=True,
+    )
 
-    if st.button("Start over"):
-        st.session_state.clear()
-        st.rerun()
+    notes = {
+        "solid": "Gap closed.",
+        "shaky": "Improving. One more correct answer would close it.",
+        "weak": "Still weak. Worth another look.",
+    }
+    left, right = st.columns([7, 4])
+    with left:
+        with st.container(key="card-map"):
+            st.markdown(
+                H(
+                    f'<div class="ctitle">Concept map after the re-test</div><div style="margin-bottom:6px">{legend_chips()}</div>'
+                ),
+                unsafe_allow_html=True,
+            )
+            show_graph(gap_map_dot(agent))
+    with right:
+        with st.container(key="card-after"):
+            rows = "".join(
+                H(
+                    f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>{e(notes.get(now[c], ""))}</small></div>'
+                    f'<div class="pair">{status_chip("weak")}{svg("arrow", "arrow")}{status_chip(now[c])}</div></div>'
+                )
+                for c in weak_before
+            )
+            st.markdown(
+                '<div class="ctitle">Before and after</div>' + rows,
+                unsafe_allow_html=True,
+            )
+            st.button("Start a new session", type="primary", on_click=reset_session)
 
 
 # ----------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------
-st.title("🧭 Learning Gap Detector")
+render_shell()
 
-if "agent" not in st.session_state:
+agent = st.session_state.get("agent")
+if agent is None:
     start_screen()
+elif agent.phase in ("diagnostic", "retest"):
+    quiz_screen(agent)
+elif agent.phase == "report":
+    report_screen(agent)
 else:
-    agent = st.session_state.agent
-    if agent.phase in ("diagnostic", "retest"):
-        quiz_screen(agent)
-    elif agent.phase == "report":
-        report_screen(agent)
-    else:
-        final_screen(agent)
+    final_screen(agent)
