@@ -11,13 +11,17 @@ How the diagnostic is adaptive:
   4. At the end, a weak concept whose prerequisites are all fine is a ROOT GAP.
      A weak concept sitting on top of another weak one is just a downstream symptom.
 """
+import uuid
+
 from . import llm
 from .mastery import MasteryTracker
 
 
 class GapDetectorAgent:
-    def __init__(self, topic):
+    def __init__(self, topic, priority=None):
+        """priority: concept ids remembered as weak from earlier sessions (asked first)."""
         self.topic = topic
+        self.session_id = uuid.uuid4().hex[:8]
 
         graph = llm.generate_concept_graph(topic)
         self.concepts = {c["id"]: dict(c) for c in graph["concepts"]}
@@ -39,6 +43,7 @@ class GapDetectorAgent:
         self.skipped = set()         # concepts we could not get a question for
         self.history = []            # every answer given
         self.probe_queue = []        # prerequisites to test next after a wrong answer
+        self.priority_queue = [c for c in (priority or []) if c in self.concepts]
         self.retest_queue = []
         self.before = None           # snapshot taken when the report is shown
         self.saved = False
@@ -86,7 +91,12 @@ class GapDetectorAgent:
                 cid = self.probe_queue.pop(0)
                 if self._needs_testing(cid):
                     return cid
-            # 2) otherwise the most advanced concept not yet covered
+            # 2) concepts remembered as weak from earlier sessions
+            while self.priority_queue:
+                cid = self.priority_queue.pop(0)
+                if self._needs_testing(cid):
+                    return cid
+            # 3) otherwise the most advanced concept not yet covered
             todo = [c for c in self.order if self._needs_testing(c)]
             if not todo:
                 return None
@@ -151,6 +161,8 @@ class GapDetectorAgent:
             "answer": choice,
             "correct": correct,
             "error_type": result.get("error_type", ""),
+            "question": q["question"],
+            "correct_answer": q["answer"],
         })
 
         if self.phase == "diagnostic":
