@@ -7,6 +7,10 @@ import streamlit as st
 
 from agent import llm, storage
 from agent.agent import GapDetectorAgent
+from agent.extract import remember_profile, remember_session
+from agent.memory import MemoryStore, slugify
+from agent.planner import PLANNER, build_plan
+from agent.retrieve import build_context, priority_concepts, retrieve
 
 st.set_page_config(
     page_title="Gap Detector",
@@ -27,71 +31,27 @@ def H(s):
 # Theme
 # ----------------------------------------------------------------------
 LIGHT = dict(
-    bg="#e8eaf6",
-    shell="#fbfbff",
-    card="#ffffff",
-    line="#eaecf8",
-    text="#1c1b33",
-    muted="#76759a",
-    accent="#6c5ce7",
-    accent_soft="#f0eeff",
-    accent_line="#c9c3ff",
-    ink="#14132a",
-    ink_text="#ffffff",
-    good="#1c8f63",
-    good_bg="#dcf6ea",
-    warn="#9a6200",
-    warn_bg="#fff0cf",
-    bad="#d23761",
-    bad_bg="#ffe4eb",
-    idle="#7d7c9c",
-    idle_bg="#eeeef7",
-    shadow="0 10px 28px -16px rgba(76,60,190,.28)",
-    curve="#d6d9ee",
+    bg="#e8eaf6", shell="#fbfbff", card="#ffffff", line="#eaecf8", text="#1c1b33",
+    muted="#76759a", accent="#6c5ce7", accent_soft="#f0eeff", accent_line="#c9c3ff",
+    ink="#14132a", ink_text="#ffffff",
+    good="#1c8f63", good_bg="#dcf6ea", warn="#9a6200", warn_bg="#fff0cf",
+    bad="#d23761", bad_bg="#ffe4eb", idle="#7d7c9c", idle_bg="#eeeef7",
+    shadow="0 10px 28px -16px rgba(76,60,190,.28)", curve="#d6d9ee",
 )
 DARK = dict(
-    bg="#0e0d19",
-    shell="#16152a",
-    card="#1f1e37",
-    line="#2d2b4c",
-    text="#eeecff",
-    muted="#a3a1c7",
-    accent="#8a7dff",
-    accent_soft="#2a2750",
-    accent_line="#4a4390",
-    ink="#eeecff",
-    ink_text="#14132a",
-    good="#4fd1a1",
-    good_bg="#16382f",
-    warn="#f6c35a",
-    warn_bg="#3d3216",
-    bad="#ff7a9a",
-    bad_bg="#43192a",
-    idle="#a3a1c7",
-    idle_bg="#2a2945",
-    shadow="0 12px 30px -16px rgba(0,0,0,.7)",
-    curve="#24233f",
+    bg="#0e0d19", shell="#16152a", card="#1f1e37", line="#2d2b4c", text="#eeecff",
+    muted="#a3a1c7", accent="#8a7dff", accent_soft="#2a2750", accent_line="#4a4390",
+    ink="#eeecff", ink_text="#14132a",
+    good="#4fd1a1", good_bg="#16382f", warn="#f6c35a", warn_bg="#3d3216",
+    bad="#ff7a9a", bad_bg="#43192a", idle="#a3a1c7", idle_bg="#2a2945",
+    shadow="0 12px 30px -16px rgba(0,0,0,.7)", curve="#24233f",
 )
 # colours used inside the gap-map graph
 GRAPH = {
-    "Light": dict(
-        solid="#2bb585",
-        shaky="#f6b73c",
-        weak="#ef5777",
-        untested="#c4c3dc",
-        edge="#a9a6d6",
-        shaky_text="#3a2a00",
-        text="#ffffff",
-    ),
-    "Dark": dict(
-        solid="#2bb585",
-        shaky="#f6b73c",
-        weak="#ef5777",
-        untested="#4a4870",
-        edge="#6f6ca8",
-        shaky_text="#3a2a00",
-        text="#ffffff",
-    ),
+    "Light": dict(solid="#2bb585", shaky="#f6b73c", weak="#ef5777", untested="#c4c3dc",
+                  edge="#a9a6d6", shaky_text="#3a2a00", text="#ffffff"),
+    "Dark": dict(solid="#2bb585", shaky="#f6b73c", weak="#ef5777", untested="#4a4870",
+                 edge="#6f6ca8", shaky_text="#3a2a00", text="#ffffff"),
 }
 
 theme = st.session_state.get("theme_pick", "Light")
@@ -99,9 +59,7 @@ PAL = DARK if theme == "Dark" else LIGHT
 
 
 def css_vars(p):
-    return (
-        ":root{" + ";".join(f"--{k.replace('_', '-')}:{v}" for k, v in p.items()) + "}"
-    )
+    return ":root{" + ";".join(f"--{k.replace('_', '-')}:{v}" for k, v in p.items()) + "}"
 
 
 def bg_curves(color):
@@ -160,7 +118,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .brand .mark { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
 .brand .mark svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabs { display: flex; gap: 6px; }
-.tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tab { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .tab.on { color: var(--accent); background: var(--accent-soft); }
 
 .st-key-themepill div[role="radiogroup"] {
@@ -286,6 +244,21 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .stApp .st-key-chips button[data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--accent-line); }
 .stApp .st-key-chips button[data-testid^="stBaseButton"] p { font-size: 13px; color: var(--accent); }
 
+/* Memory */
+[data-testid="stRadio"] label p, [data-testid="stCheckbox"] label p, [data-testid="stToggle"] label p { color: var(--text); }
+[data-testid="stToggle"] label > div:first-child { background-color: var(--idle-bg); border-radius: 999px; }
+.st-key-card-you, .st-key-card-remember { min-height: 270px; }
+.memnote { display: flex; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+.memnote b { color: var(--accent); }
+[class*="st-key-memrow_"] { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+[class*="st-key-memrow_"]:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+[class*="st-key-memrow_"] [data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 14px; border-radius: 999px; }
+[class*="st-key-memrow_"] [data-testid^="stBaseButton"] p { font-size: 13px; }
+.st-key-memnav button[data-testid^="stBaseButton"] { min-height: 38px; padding: 6px 14px; }
+[data-testid="stTextArea"] textarea { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; font-size: 14px; font-weight: 500; background: var(--card) !important; border-radius: 14px; }
+[data-testid="stTextArea"] textarea::placeholder { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; }
+[data-testid="stTextArea"] > div, [data-testid="stTextArea"] [data-baseweb] { background: var(--card) !important; border-color: var(--line) !important; border-radius: 14px !important; }
+[data-testid="stFileUploaderDropzone"] { background: var(--card) !important; border: 1.5px dashed var(--accent-line) !important; border-radius: 14px; }
 [data-testid="stAlert"] { border-radius: 16px; }
 [data-testid="stGraphVizChart"] svg { max-width: 100%; height: auto; }
 [data-testid="stGraphVizChart"] { overflow-x: auto; }
@@ -300,9 +273,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 """
 
 st.markdown(
-    "<style>"
-    + css_vars(PAL)
-    + STATIC_CSS
+    "<style>" + css_vars(PAL) + STATIC_CSS
     + f".stApp{{background-image:{bg_curves(PAL['curve'])} !important;}}</style>",
     unsafe_allow_html=True,
 )
@@ -315,6 +286,7 @@ ICONS = {
     "quiz": '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
     "map": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
     "repeat": '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
     "check": '<polyline points="5 12.5 10 17.5 19 7"/>',
     "cross": '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
     "arrow": '<line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>',
@@ -361,10 +333,7 @@ def ring(pct, color, label, sub):
 
 def hero(title, sub, small=False):
     cls = "hero sm" if small else "hero"
-    st.markdown(
-        H(f'<div class="{cls}"><h1>{e(title)}</h1><p>{e(sub)}</p></div>'),
-        unsafe_allow_html=True,
-    )
+    st.markdown(H(f'<div class="{cls}"><h1>{e(title)}</h1><p>{e(sub)}</p></div>'), unsafe_allow_html=True)
 
 
 def cname(agent, cid):
@@ -372,8 +341,79 @@ def cname(agent, cid):
 
 
 def reset_session():
-    for k in ("agent", "feedback"):
+    for k in ("agent", "feedback", "view"):
         st.session_state.pop(k, None)
+
+
+# ----------------------------------------------------------------------
+# Memory helpers
+# ----------------------------------------------------------------------
+def get_name():
+    """The student's name. The text box key disappears on other screens, so keep a copy too."""
+    return str(st.session_state.get("student_name", st.session_state.get("student", ""))).strip()
+
+
+def get_store():
+    name = get_name()
+    return MemoryStore(name) if name else None
+
+
+def open_memory():
+    st.session_state.view = "memory"
+
+
+def close_memory():
+    st.session_state.pop("view", None)
+
+
+def explain_text(agent, cid):
+    """Explanation for a concept, with the student's remembered context when the LLM layer supports it."""
+    name = cname(agent, cid)
+    ctx = ""
+    if getattr(agent, "student", ""):
+        try:
+            store = MemoryStore(agent.student)
+            q = dict(task="explain", topic=agent.topic, concepts=[cid],
+                     related=sorted(agent.ancestors(cid)), text=name)
+            ctx = build_context(retrieve(store, q))
+        except Exception:
+            ctx = ""
+    if ctx:
+        try:
+            return llm.explain_concept(name, "root gap", memory_context=ctx)
+        except TypeError:
+            pass                       # llm.py does not take memory_context yet
+    return llm.explain_concept(name, "root gap")
+
+
+def sync_memory(agent):
+    """Save long-term facts once when the report appears and once after the re-test."""
+    if not getattr(agent, "student", "") or getattr(agent, "mem_phase", None) == agent.phase:
+        return
+    try:
+        remember_session(MemoryStore(agent.student), agent)
+    except Exception:
+        pass                           # memory is a bonus, never crash the quiz for it
+    agent.mem_phase = agent.phase
+
+
+def save_about():
+    store = get_store()
+    if store is None:
+        st.session_state.about_msg = ("warn", "Type your name first, so I know whose memory to use.")
+        return
+    text = st.session_state.get("about_text", "")
+    done = remember_profile(store, text)
+    if done:
+        facts = []
+        for t, k, _ in done:
+            it = store.find(t, k)
+            facts.append(f"{k} = {it['value']}")
+        st.session_state.about_msg = ("good", "Remembered: " + ", ".join(facts))
+        st.session_state.about_text = ""
+    else:
+        st.session_state.about_msg = (
+            "idle", "Nothing long-term to remember there. I skip temporary things like 'today' or 'right now'.")
 
 
 def show_graph(dot):
@@ -387,30 +427,18 @@ def show_graph(dot):
 
 def gap_map_dot(agent):
     g = GRAPH[theme]
-    roots = (
-        set(agent.report()["roots"])
-        if agent.phase in ("report", "retest", "done")
-        else set()
-    )
+    roots = set(agent.report()["roots"]) if agent.phase in ("report", "retest", "done") else set()
     lines = [
-        "digraph G {",
-        "bgcolor=transparent;",
-        "rankdir=LR;",
-        "nodesep=0.32;",
-        "ranksep=0.65;",
+        "digraph G {", "bgcolor=transparent;", "rankdir=LR;", "nodesep=0.32;", "ranksep=0.65;",
         'node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, margin="0.22,0.12", penwidth=0];',
         f'edge [color="{g["edge"]}", arrowsize=0.7, penwidth=1.4];',
     ]
     for cid, c in agent.concepts.items():
         status = agent.tracker.status(cid)
         font = g["shaky_text"] if status == "shaky" else g["text"]
-        extra = (
-            f', peripheries=2, color="{g["weak"]}", penwidth=2' if cid in roots else ""
-        )
+        extra = f', peripheries=2, color="{g["weak"]}", penwidth=2' if cid in roots else ""
         label = c["name"].replace('"', "'")
-        lines.append(
-            f'"{cid}" [label="{label}", fillcolor="{g[status]}", fontcolor="{font}"{extra}];'
-        )
+        lines.append(f'"{cid}" [label="{label}", fillcolor="{g[status]}", fontcolor="{font}"{extra}];')
         for p in c["prerequisites"]:
             lines.append(f'"{p}" -> "{cid}";')
     lines.append("}")
@@ -466,15 +494,12 @@ ILL_LOOP = H(f"""
 # Shell: rail and top bar
 # ----------------------------------------------------------------------
 def current_stage():
+    if st.session_state.get("view") == "memory":
+        return "memory"
     agent = st.session_state.get("agent")
     if agent is None:
         return "start"
-    return {
-        "diagnostic": "diagnostic",
-        "report": "report",
-        "retest": "retest",
-        "done": "retest",
-    }[agent.phase]
+    return {"diagnostic": "diagnostic", "report": "report", "retest": "retest", "done": "retest"}[agent.phase]
 
 
 STAGES = [
@@ -483,25 +508,22 @@ STAGES = [
     ("report", "map", "Gap map"),
     ("retest", "repeat", "Re-test"),
 ]
+RAIL = STAGES + [("memory", "user", "My memory")]
 
 
 def render_shell():
     stage = current_stage()
     rail = "".join(
         f'<div class="rail-item{" on" if key == stage else ""}" title="{label}">{svg(icon)}</div>'
-        for key, icon, label in STAGES
+        for key, icon, label in RAIL
     )
     st.markdown(H(f'<div class="rail">{rail}</div>'), unsafe_allow_html=True)
 
     with st.container(key="topbar"):
-        c1, c2, c3 = st.columns([3, 5, 4], vertical_alignment="center")
+        c1, c2, c3 = st.columns([3, 5, 6], vertical_alignment="center")
         with c1:
-            st.markdown(
-                H(
-                    f'<div class="brand"><span class="mark">{svg("map")}</span>Gap Detector</div>'
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown(H(f'<div class="brand"><span class="mark">{svg("map")}</span>Gap Detector</div>'),
+                        unsafe_allow_html=True)
         with c2:
             tabs = "".join(
                 f'<span class="tab{" on" if key == stage else ""}">{svg(icon)}{label}</span>'
@@ -509,16 +531,17 @@ def render_shell():
             )
             st.markdown(H(f'<div class="tabs">{tabs}</div>'), unsafe_allow_html=True)
         with c3:
-            a, b = st.columns([1, 1], vertical_alignment="center")
+            a, m, b = st.columns([3, 3, 3], vertical_alignment="center")
+            with m:
+                with st.container(key="memnav"):
+                    if st.session_state.get("view") == "memory":
+                        st.button("Back", on_click=close_memory)
+                    else:
+                        st.button("My memory", on_click=open_memory)
             with a:
                 with st.container(key="themepill"):
-                    st.radio(
-                        "Theme",
-                        ["Light", "Dark"],
-                        horizontal=True,
-                        key="theme_pick",
-                        label_visibility="collapsed",
-                    )
+                    st.radio("Theme", ["Light", "Dark"], horizontal=True, key="theme_pick",
+                             label_visibility="collapsed")
             with b:
                 if "agent" in st.session_state:
                     with st.container(key="newbtn"):
@@ -547,14 +570,10 @@ def session_row(s):
         label = f"{len(closed)} of {len(weak)} gaps closed"
         kind = "good" if len(closed) == len(weak) else ("warn" if closed else "idle")
     try:
-        when = datetime.strptime(s["saved_at"], "%Y-%m-%d %H:%M:%S").strftime(
-            "%d %b, %I:%M %p"
-        )
+        when = datetime.strptime(s["saved_at"], "%Y-%m-%d %H:%M:%S").strftime("%d %b, %I:%M %p")
     except Exception:
         when = s.get("saved_at", "")
-    return H(
-        f'<div class="srow"><div><b>{e(s.get("topic", ""))}</b><small>{e(when)}</small></div>{chip(label, kind)}</div>'
-    )
+    return H(f'<div class="srow"><div><b>{e(s.get("topic", ""))}</b><small>{e(when)}</small></div>{chip(label, kind)}</div>')
 
 
 def pick_topic(t):
@@ -567,57 +586,43 @@ def start_screen():
 
     left, right = st.columns([5, 7], vertical_alignment="center")
     with left:
-        hero(
-            "Find the gap behind the mistake.",
-            "Answer a short quiz that adapts as you go. Every wrong answer is traced back to the concept it depends on.",
-        )
+        hero("Find the gap behind the mistake.",
+             "Answer a short quiz that adapts as you go. Every wrong answer is traced back to the concept it depends on.")
     with right:
-        st.markdown(
-            H(f"""
+        st.markdown(H(f"""
         <div class="steps">
           <div class="stepcard">{ILL_PROBE}<b>Probe</b><span>A short quiz that adapts to each answer.</span></div>
           <div class="stepcard">{ILL_DETECT}<b>Detect</b><span>Wrong answers are traced back to the root concept.</span></div>
           <div class="stepcard">{ILL_LOOP}<b>Close the loop</b><span>Re-test only what was weak and watch it improve.</span></div>
-        </div>"""),
-            unsafe_allow_html=True,
-        )
+        </div>"""), unsafe_allow_html=True)
 
     c1, c2, c3 = st.columns([5, 4, 3])
     with c1:
         with st.container(key="card-topic"):
-            st.markdown(
-                '<div class="ctitle">What are you studying?</div>',
-                unsafe_allow_html=True,
-            )
-            topic = st.text_input(
-                "Topic",
-                key="topic",
-                label_visibility="collapsed",
-                placeholder="For example, SQL joins",
-            )
-            suggestions = (
-                ["Python basics"]
-                if demo
-                else ["Python basics", "SQL joins", "Photosynthesis", "Newton's laws"]
-            )
+            st.markdown('<div class="ctitle">What are you studying?</div>', unsafe_allow_html=True)
+            topic = st.text_input("Topic", key="topic", label_visibility="collapsed",
+                                  placeholder="For example, SQL joins")
+            suggestions = ["Python basics"] if demo else ["Python basics", "SQL joins", "Photosynthesis", "Newton's laws"]
             with st.container(key="chips"):
                 for i in range(0, len(suggestions), 2):
                     cols = st.columns(2)
-                    for col, t in zip(cols, suggestions[i : i + 2]):
+                    for col, t in zip(cols, suggestions[i:i + 2]):
                         with col:
-                            st.button(
-                                t, key=f"chip_{t}", on_click=pick_topic, args=(t,)
-                            )
+                            st.button(t, key=f"chip_{t}", on_click=pick_topic, args=(t,))
             if demo:
-                st.markdown(
-                    '<div class="csub">Sample questions only cover Python basics until the Gemini part is connected.</div>',
-                    unsafe_allow_html=True,
-                )
-            if st.button(
-                "Start diagnostic", type="primary", disabled=not topic.strip()
-            ):
+                st.markdown('<div class="csub">Sample questions only cover Python basics until the Gemini part is connected.</div>',
+                            unsafe_allow_html=True)
+            if st.button("Start diagnostic", type="primary", disabled=not topic.strip()):
                 try:
-                    st.session_state.agent = GapDetectorAgent(topic.strip())
+                    new_agent = GapDetectorAgent(topic.strip())
+                    new_agent.student = get_name()
+                    new_agent.remembered = []
+                    if new_agent.student:
+                        mem = MemoryStore(new_agent.student)
+                        mem.refresh_staleness()
+                        new_agent.remembered = priority_concepts(mem, new_agent.concepts.keys())
+                        new_agent.priority_queue = list(new_agent.remembered)
+                    st.session_state.agent = new_agent
                     st.session_state.feedback = None
                     st.rerun()
                 except Exception as ex:
@@ -625,38 +630,60 @@ def start_screen():
 
     with c2:
         with st.container(key="card-recent"):
-            st.markdown(
-                '<div class="ctitle">Recent sessions</div>', unsafe_allow_html=True
-            )
+            st.markdown('<div class="ctitle">Recent sessions</div>', unsafe_allow_html=True)
             sessions = recent_sessions()
             if sessions:
-                st.markdown(
-                    "".join(session_row(s) for s in sessions), unsafe_allow_html=True
-                )
+                st.markdown("".join(session_row(s) for s in sessions), unsafe_allow_html=True)
             else:
-                st.markdown(
-                    '<div class="csub" style="margin:0">Nothing yet. Finish a re-test and the result shows up here.</div>',
-                    unsafe_allow_html=True,
-                )
+                st.markdown('<div class="csub" style="margin:0">Nothing yet. Finish a re-test and the result shows up here.</div>',
+                            unsafe_allow_html=True)
 
     with c3:
         with st.container(key="card-legend"):
-            st.markdown(
-                '<div class="ctitle">Reading the map</div>', unsafe_allow_html=True
-            )
+            st.markdown('<div class="ctitle">Reading the map</div>', unsafe_allow_html=True)
             rows = [
                 ("solid", "Answered right, or assumed from a harder answer."),
                 ("shaky", "Mixed answers. Needs one more check."),
                 ("weak", "Answered wrong."),
                 ("untested", "Not asked."),
             ]
-            st.markdown(
-                "".join(
-                    H(f'<div class="lrow">{status_chip(s)}<span>{e(t)}</span></div>')
-                    for s, t in rows
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown("".join(H(f'<div class="lrow">{status_chip(s)}<span>{e(t)}</span></div>') for s, t in rows),
+                        unsafe_allow_html=True)
+
+    y1, y2 = st.columns([7, 5])
+    with y1:
+        with st.container(key="card-you"):
+            st.markdown('<div class="ctitle">About you</div>'
+                        '<div class="csub">I remember what matters across sessions: your weak concepts, your goal and how you like to learn. Temporary things are not saved.</div>',
+                        unsafe_allow_html=True)
+            st.text_input("Your name", value=st.session_state.get("student", ""), key="student_name",
+                          placeholder="Your name", label_visibility="collapsed")
+            st.session_state.student = get_name()
+            st.text_area("Tell us about yourself", key="about_text", height=90, label_visibility="collapsed",
+                         placeholder="For example: Please explain in Telugu. I want to crack Amazon placements.")
+            st.button("Remember this", on_click=save_about)
+            msg = st.session_state.get("about_msg")
+            if msg:
+                kind, text = msg
+                st.markdown(H(f'<div style="margin-top:10px">{chip(text, kind)}</div>'), unsafe_allow_html=True)
+    with y2:
+        with st.container(key="card-remember"):
+            st.markdown('<div class="ctitle">What I remember</div>', unsafe_allow_html=True)
+            mem = get_store()
+            live = [i for i in mem.list() if i["status"] != "resolved"] if mem else []
+            if live:
+                about = [i for i in live if i["type"] in ("goal", "preference")]
+                weak = [i for i in live if i["type"] == "weak_concept"]
+                rows = "".join(
+                    H(f'<div class="srow"><div><b>{e(i["key"].capitalize())}</b><small>{e(i["value"])}</small></div></div>')
+                    for i in about)
+                if weak:
+                    rows += H(f'<div class="srow"><div><b>Weak spots</b><small>{e(", ".join(i["label"] for i in weak[:6]))}</small></div></div>')
+                st.markdown(rows, unsafe_allow_html=True)
+                st.button("Open My memory", on_click=open_memory, key="open_mem_card")
+            else:
+                st.markdown('<div class="csub" style="margin:0">Nothing yet. Add your name and a few words about yourself, or finish a session, and I will remember the long-term parts for next time.</div>',
+                            unsafe_allow_html=True)
 
 
 def mastery_card(agent):
@@ -664,26 +691,14 @@ def mastery_card(agent):
     for cid in agent.order:
         status = agent.tracker.status(cid)
         score = agent.tracker.score[cid] if status != "untested" else 0
-        color = {
-            "solid": "var(--good)",
-            "shaky": "#f6b73c",
-            "weak": "var(--bad)",
-            "untested": "var(--line)",
-        }[status]
+        color = {"solid": "var(--good)", "shaky": "#f6b73c", "weak": "var(--bad)", "untested": "var(--line)"}[status]
         label = status_chip(status)
         if cid in agent.tracker.inferred:
             label = chip("Assumed", "good")
-        rows.append(
-            H(
-                f"""
+        rows.append(H(f"""
         <div class="mrow"><div class="mname">{e(cname(agent, cid))}</div>
-        <div class="bar"><i style="width:{score * 100:.0f}%;background:{color}"></i></div>{label}</div>"""
-            )
-        )
-    st.markdown(
-        '<div class="ctitle">Your mastery so far</div>' + "".join(rows),
-        unsafe_allow_html=True,
-    )
+        <div class="bar"><i style="width:{score * 100:.0f}%;background:{color}"></i></div>{label}</div>"""))
+    st.markdown('<div class="ctitle">Your mastery so far</div>' + "".join(rows), unsafe_allow_html=True)
 
 
 def next_question():
@@ -702,24 +717,21 @@ def quiz_screen(agent):
     phase_label = "Diagnostic" if agent.phase == "diagnostic" else "Re-test"
     answered = [h for h in agent.history if h["phase"] == agent.phase]
     number = len(answered) if fb else len(answered) + 1
-    hero(
-        f"{phase_label}: question {number}",
-        "Pick the best answer. Concepts you already know are skipped, and a wrong answer sends us back to check what it relies on.",
-        small=True,
-    )
+    hero(f"{phase_label}: question {number}",
+         "Pick the best answer. Concepts you already know are skipped, and a wrong answer sends us back to check what it relies on.",
+         small=True)
+
+    if agent.phase == "diagnostic" and getattr(agent, "remembered", None):
+        names = ", ".join(cname(agent, c) for c in agent.remembered)
+        st.markdown(H(f'<div class="memnote"><span><b>Remembered from last time:</b> {e(names)} was a gap, so we check it first.</span></div>'),
+                    unsafe_allow_html=True)
 
     left, right = st.columns([7, 4])
     with left:
         with st.container(key="card-quiz"):
             if fb:
-                cls, icon, title = (
-                    ("good", "check", "Correct")
-                    if fb["correct"]
-                    else ("bad", "cross", "Not quite")
-                )
-                st.markdown(
-                    H(
-                        f"""
+                cls, icon, title = ("good", "check", "Correct") if fb["correct"] else ("bad", "cross", "Not quite")
+                st.markdown(H(f"""
                 <div class="crumb">{chip(fb["concept"], "accent")}</div>
                 <div class="qtext sm">{e(fb["question"])}</div>
                 <div class="result {cls}"><span class="badge">{svg(icon)}</span><b>{title}</b></div>
@@ -727,38 +739,20 @@ def quiz_screen(agent):
                   <div>Your answer <strong>{e(str(fb["choice"]))}</strong></div>
                   <div>Correct answer <strong>{e(str(fb["correct_answer"]))}</strong></div>
                 </div>
-                {'<div class="explain">' + e(fb["explanation"]) + '</div>' if fb["explanation"] else ''}"""
-                    ),
-                    unsafe_allow_html=True,
-                )
+                {'<div class="explain">' + e(fb["explanation"]) + '</div>' if fb["explanation"] else ''}"""),
+                    unsafe_allow_html=True)
                 st.button("Next question", type="primary", on_click=next_question)
             else:
-                level = (
-                    "Easier question"
-                    if q.get("difficulty", 1) == 1
-                    else "Harder question"
-                )
-                st.markdown(
-                    H(f"""
+                level = "Easier question" if q.get("difficulty", 1) == 1 else "Harder question"
+                st.markdown(H(f"""
                 <div class="crumb">{chip(cname(agent, q["concept_id"]), "accent")}{chip(level, "idle")}</div>
-                <div class="qtext">{e(q["question"])}</div>"""),
-                    unsafe_allow_html=True,
-                )
+                <div class="qtext">{e(q["question"])}</div>"""), unsafe_allow_html=True)
                 with st.container(key="quizopts"):
-                    choice = st.radio(
-                        "Answer",
-                        q["options"],
-                        index=None,
-                        key=f"radio_{q['id']}",
-                        label_visibility="collapsed",
-                    )
+                    choice = st.radio("Answer", q["options"], index=None, key=f"radio_{q['id']}",
+                                      label_visibility="collapsed")
                 if st.button("Submit answer", type="primary", disabled=choice is None):
                     result = agent.submit_answer(choice)
-                    st.session_state.feedback = {
-                        **result,
-                        "question": q["question"],
-                        "choice": choice,
-                    }
+                    st.session_state.feedback = {**result, "question": q["question"], "choice": choice}
                     st.rerun()
 
     with right:
@@ -776,88 +770,63 @@ def report_screen(agent):
 
     if weak:
         names = ", ".join(cname(agent, c) for c in rep["roots"])
-        hero(
-            "Your gap map",
-            f"{weak} of {total} concepts are weak. Start with {names}, because the others lean on it.",
-            small=True,
-        )
+        hero("Your gap map", f"{weak} of {total} concepts are weak. Start with {names}, because the others lean on it.", small=True)
     else:
-        hero(
-            "Your gap map",
-            "No gaps found. Every concept checked out as solid.",
-            small=True,
-        )
+        hero("Your gap map", "No gaps found. Every concept checked out as solid.", small=True)
 
     st.markdown(
         '<div class="rings">'
-        + ring(
-            solid / total * 100, "var(--good)", "Solid", f"{solid} of {total} concepts"
-        )
+        + ring(solid / total * 100, "var(--good)", "Solid", f"{solid} of {total} concepts")
         + ring(weak / total * 100, "var(--bad)", "Weak", f"{weak} of {total} concepts")
-        + ring(
-            (right_n / answered * 100) if answered else 0,
-            "var(--accent)",
-            "Correct answers",
-            f"{right_n} of {answered} questions",
-        )
+        + ring((right_n / answered * 100) if answered else 0, "var(--accent)", "Correct answers", f"{right_n} of {answered} questions")
         + "</div>",
         unsafe_allow_html=True,
     )
 
+    old = getattr(agent, "remembered", [])
+    if old:
+        still = [c for c in old if c in rep["weak"]]
+        fixed = [c for c in old if rep["status"][c] == "solid"]
+        bits = []
+        if still:
+            bits.append("<b>Still weak from last time:</b> " + e(", ".join(cname(agent, c) for c in still)) + ".")
+        if fixed:
+            bits.append("<b>Fixed since last time:</b> " + e(", ".join(cname(agent, c) for c in fixed)) + ".")
+        if bits:
+            st.markdown(H(f'<div class="memnote"><span>{" ".join(bits)}</span></div>'), unsafe_allow_html=True)
+
     left, right = st.columns([7, 4])
     with left:
         with st.container(key="card-map"):
-            st.markdown(
-                H(
-                    f'<div class="ctitle">Concept map</div><div class="csub">Arrows point from a prerequisite to the concept built on it. A double outline marks a root gap.</div><div style="margin-bottom:6px">{legend_chips()}</div>'
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown(H(f'<div class="ctitle">Concept map</div><div class="csub">Arrows point from a prerequisite to the concept built on it. A double outline marks a root gap.</div><div style="margin-bottom:6px">{legend_chips()}</div>'),
+                        unsafe_allow_html=True)
             show_graph(gap_map_dot(agent))
     with right:
         with st.container(key="card-roots"):
             if rep["roots"]:
                 items = "".join(
-                    H(
-                        f'<div class="rootitem">{chip("Root gap", "bad")}<b>{e(cname(agent, c))}</b><p>{e(llm.explain_concept(cname(agent, c), "root gap"))}</p></div>'
-                    )
+                    H(f'<div class="rootitem">{chip("Root gap", "bad")}{chip("Remembered", "accent") if c in old else ""}<b>{e(cname(agent, c))}</b><p>{e(explain_text(agent, c))}</p></div>')
                     for c in rep["roots"]
                 )
-                st.markdown(
-                    '<div class="ctitle">Fix these first</div>' + items,
-                    unsafe_allow_html=True,
-                )
+                st.markdown('<div class="ctitle">Fix these first</div>' + items, unsafe_allow_html=True)
             else:
-                st.markdown(
-                    '<div class="ctitle">Nothing to fix</div><div class="csub" style="margin:0">You can start a new session on another topic.</div>',
-                    unsafe_allow_html=True,
-                )
+                st.markdown('<div class="ctitle">Nothing to fix</div><div class="csub" style="margin:0">You can start a new session on another topic.</div>',
+                            unsafe_allow_html=True)
             if rep["weak"]:
-                st.button(
-                    "Practice my gaps", type="primary", on_click=agent.start_retest
-                )
+                st.button("Practice my gaps", type="primary", on_click=agent.start_retest)
 
         if rep["downstream"]:
             with st.container(key="card-downstream"):
                 items = "".join(
-                    H(
-                        f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>Depends on {e(", ".join(cname(agent, p) for p in causes))}</small></div>{chip("Weak", "bad")}</div>'
-                    )
+                    H(f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>Depends on {e(", ".join(cname(agent, p) for p in causes))}</small></div>{chip("Weak", "bad")}</div>')
                     for c, causes in rep["downstream"].items()
                 )
-                st.markdown(
-                    '<div class="ctitle">Weak because of those</div>' + items,
-                    unsafe_allow_html=True,
-                )
+                st.markdown('<div class="ctitle">Weak because of those</div>' + items, unsafe_allow_html=True)
 
         if rep["inferred"]:
             names = ", ".join(cname(agent, c) for c in rep["inferred"])
-            st.markdown(
-                H(
-                    f'<div class="card"><div class="ctitle">Assumed solid</div><div class="csub" style="margin:0">You answered a harder question correctly, so we did not ask about {e(names)}.</div></div>'
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown(H(f'<div class="card"><div class="ctitle">Assumed solid</div><div class="csub" style="margin:0">You answered a harder question correctly, so we did not ask about {e(names)}.</div></div>'),
+                        unsafe_allow_html=True)
 
 
 def final_screen(agent):
@@ -875,31 +844,12 @@ def final_screen(agent):
     still = [c for c in weak_before if now[c] == "weak"]
     n = max(1, len(weak_before))
 
-    hero(
-        "Re-test results",
-        f"{len(closed)} of {len(weak_before)} gaps closed.",
-        small=True,
-    )
+    hero("Re-test results", f"{len(closed)} of {len(weak_before)} gaps closed.", small=True)
     st.markdown(
         '<div class="rings">'
-        + ring(
-            len(closed) / n * 100,
-            "var(--good)",
-            "Closed",
-            f"{len(closed)} of {len(weak_before)} gaps",
-        )
-        + ring(
-            len(improving) / n * 100,
-            "#f6b73c",
-            "Improving",
-            f"{len(improving)} of {len(weak_before)} gaps",
-        )
-        + ring(
-            len(still) / n * 100,
-            "var(--bad)",
-            "Still weak",
-            f"{len(still)} of {len(weak_before)} gaps",
-        )
+        + ring(len(closed) / n * 100, "var(--good)", "Closed", f"{len(closed)} of {len(weak_before)} gaps")
+        + ring(len(improving) / n * 100, "#f6b73c", "Improving", f"{len(improving)} of {len(weak_before)} gaps")
+        + ring(len(still) / n * 100, "var(--bad)", "Still weak", f"{len(still)} of {len(weak_before)} gaps")
         + "</div>",
         unsafe_allow_html=True,
     )
@@ -912,27 +862,178 @@ def final_screen(agent):
     left, right = st.columns([7, 4])
     with left:
         with st.container(key="card-map"):
-            st.markdown(
-                H(
-                    f'<div class="ctitle">Concept map after the re-test</div><div style="margin-bottom:6px">{legend_chips()}</div>'
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown(H(f'<div class="ctitle">Concept map after the re-test</div><div style="margin-bottom:6px">{legend_chips()}</div>'),
+                        unsafe_allow_html=True)
             show_graph(gap_map_dot(agent))
     with right:
         with st.container(key="card-after"):
             rows = "".join(
-                H(
-                    f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>{e(notes.get(now[c], ""))}</small></div>'
-                    f'<div class="pair">{status_chip("weak")}{svg("arrow", "arrow")}{status_chip(now[c])}</div></div>'
-                )
+                H(f'<div class="srow"><div><b>{e(cname(agent, c))}</b><small>{e(notes.get(now[c], ""))}</small></div>'
+                  f'<div class="pair">{status_chip("weak")}{svg("arrow", "arrow")}{status_chip(now[c])}</div></div>')
                 for c in weak_before
             )
-            st.markdown(
-                '<div class="ctitle">Before and after</div>' + rows,
-                unsafe_allow_html=True,
-            )
+            st.markdown('<div class="ctitle">Before and after</div>' + rows, unsafe_allow_html=True)
             st.button("Start a new session", type="primary", on_click=reset_session)
+
+
+# ----------------------------------------------------------------------
+# My memory screen
+# ----------------------------------------------------------------------
+def do_delete(name, item_id):
+    MemoryStore(name).delete(item_id)
+
+
+def do_edit(name, item_id, key):
+    value = str(st.session_state.get(key, "")).strip()
+    if value:
+        MemoryStore(name).edit(item_id, value)
+
+
+def do_fixed(name, item_id):
+    MemoryStore(name).set_status(item_id, "resolved")
+
+
+def do_share(name, item_id, key):
+    MemoryStore(name).set_sharing(item_id, [PLANNER] if st.session_state.get(key) else [])
+
+
+def do_clear(name):
+    MemoryStore(name).clear()
+    st.session_state.pop("wipe_ok", None)
+
+
+def do_import(name):
+    up = st.session_state.get(f"imp_file_{st.session_state.get('imp_n', 0)}")
+    if up is None:
+        st.session_state.imp_msg = ("error", "Choose a memory file first.")
+        return
+    mode = "replace" if str(st.session_state.get("imp_mode", "")).startswith("Replace") else "merge"
+    try:
+        n = MemoryStore(name).import_json(up.getvalue().decode("utf-8"), mode=mode)
+        st.session_state.imp_msg = ("success", f"Imported. {n} memories added or updated.")
+        st.session_state.imp_n = st.session_state.get("imp_n", 0) + 1
+    except (ValueError, UnicodeDecodeError) as ex:
+        st.session_state.imp_msg = ("error", f"That file could not be imported, so nothing changed. {ex}")
+
+
+SECTIONS = [
+    ("About you", ("goal", "preference"), "Things you told me. I use them to explain in your style."),
+    ("Weak spots", ("weak_concept",), "Concepts I found hard for you. I check these first next time."),
+    ("Misconceptions", ("misconception",), "Specific wrong ideas I noticed in your answers."),
+    ("Past sessions", ("history",), "One line per session."),
+]
+
+
+def memory_row(name, it):
+    state = {"active": ("Active", "good"), "stale": ("Not seen for 30+ days", "warn"), "resolved": ("Fixed", "idle")}[it["status"]]
+    src = ("You said", "accent") if it["source"] == "stated" else ("I noticed", "idle")
+    if it["type"] in ("weak_concept", "misconception"):
+        title = it["label"]
+        sub = it["value"][0].upper() + it["value"][1:]
+        if it["topic"]:
+            sub += f" ({it['topic']})"
+    elif it["type"] == "history":
+        title = it["label"]
+        sub = it["value"]
+    else:
+        title = it["key"].capitalize()
+        sub = it["value"]
+    iid = it["id"]
+    with st.container(key=f"memrow_{iid}"):
+        st.markdown(H(f'<div class="srow"><div><b>{e(title)}</b><small>{e(sub)}</small></div>'
+                      f'<div class="pair">{chip(*state)}{chip(*src)}</div></div>'), unsafe_allow_html=True)
+        a, b, c = st.columns([5, 2, 2], vertical_alignment="center")
+        with a:
+            skey = f"share_{iid}"
+            st.toggle("Share with study planner", value=PLANNER in it["shared_with"], key=skey,
+                      on_change=do_share, args=(name, iid, skey))
+        with b:
+            if it["type"] in ("goal", "preference", "misconception"):
+                with st.popover("Edit"):
+                    ekey = f"edit_{iid}"
+                    st.text_input("New value", value=it["value"], key=ekey)
+                    st.button("Save change", key=f"save_{iid}", type="primary", on_click=do_edit, args=(name, iid, ekey))
+            elif it["type"] == "weak_concept" and it["status"] != "resolved":
+                st.button("Mark fixed", key=f"fix_{iid}", on_click=do_fixed, args=(name, iid))
+        with c:
+            st.button("Delete", key=f"del_{iid}", on_click=do_delete, args=(name, iid))
+
+
+def memory_screen():
+    hero("My memory", "Everything I remember about you. Fix it, share it or delete it any time.", small=True)
+    name = get_name()
+    store = get_store()
+    if store is None:
+        with st.container(key="card-nomem"):
+            st.markdown('<div class="ctitle">No name yet</div><div class="csub" style="margin:0 0 12px">Go back, type your name in the About you box, and your memory will show up here.</div>',
+                        unsafe_allow_html=True)
+            st.button("Back to start", on_click=close_memory, type="primary", key="nomem_back")
+        return
+
+    store.refresh_staleness()
+    items = store.list()
+    left, right = st.columns([7, 4])
+    with left:
+        if not items:
+            with st.container(key="card-memempty"):
+                st.markdown(H(f'<div class="ctitle">Nothing remembered for {e(name)} yet</div><div class="csub" style="margin:0">Tell me about yourself on the start page, or finish a session. Long-term facts appear here.</div>'),
+                            unsafe_allow_html=True)
+        for n, (title, types, sub) in enumerate(SECTIONS):
+            group = [i for i in items if i["type"] in types]
+            if types == ("history",):
+                group = sorted(group, key=lambda i: -i["updated_at"])[:5]
+            if not group:
+                continue
+            with st.container(key=f"card-mem-{n}"):
+                st.markdown(f'<div class="ctitle">{e(title)}</div><div class="csub">{e(sub)}</div>', unsafe_allow_html=True)
+                for it in group:
+                    memory_row(name, it)
+
+    with right:
+        with st.container(key="card-planner"):
+            plan = build_plan(store)
+            st.markdown('<div class="ctitle">Study planner</div>'
+                        '<div class="csub">A second agent that uses the same memory. It only sees what you switch on with Share.</div>',
+                        unsafe_allow_html=True)
+            if not plan["shared"]:
+                st.markdown('<div class="csub" style="margin:0">Nothing shared yet. Switch on Share for a weak spot or your goal and a plan appears here.</div>',
+                            unsafe_allow_html=True)
+            else:
+                head = []
+                if plan["goal"]:
+                    head.append(f"Goal: {plan['goal']}")
+                if plan["language"]:
+                    head.append(f"Language: {plan['language']}")
+                if head:
+                    st.markdown(H(f'<div class="memnote"><span>{e(" | ".join(head))}</span></div>'), unsafe_allow_html=True)
+                if plan["steps"]:
+                    st.markdown("".join(
+                        H(f'<div class="srow"><div><b>Day {s["day"]}: {e(s["title"])}</b><small>{e(s["detail"])}</small></div></div>')
+                        for s in plan["steps"]), unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="csub" style="margin:0">No weak spots shared, so there is nothing to plan yet.</div>',
+                                unsafe_allow_html=True)
+
+        with st.container(key="card-move"):
+            st.markdown('<div class="ctitle">Take it with you</div>'
+                        '<div class="csub">Download your memory and load it on another device or browser.</div>',
+                        unsafe_allow_html=True)
+            st.download_button("Download my memory", data=store.export_json(), file_name=f"{slugify(name)}-memory.json",
+                               mime="application/json", key="dl_mem")
+            st.file_uploader("Memory file", type="json", key=f"imp_file_{st.session_state.get('imp_n', 0)}",
+                             label_visibility="collapsed")
+            st.radio("When importing", ["Merge with what I have", "Replace everything"], key="imp_mode",
+                     label_visibility="collapsed")
+            st.button("Import", on_click=do_import, args=(name,), key="imp_btn")
+            msg = st.session_state.get("imp_msg")
+            if msg:
+                getattr(st, msg[0])(msg[1])
+
+        with st.container(key="card-wipe"):
+            st.markdown('<div class="ctitle">Delete everything</div><div class="csub">Removes every memory for this name. This cannot be undone.</div>',
+                        unsafe_allow_html=True)
+            ok = st.checkbox("I am sure", key="wipe_ok")
+            st.button("Delete all my memory", disabled=not ok, on_click=do_clear, args=(name,), key="wipe_btn")
 
 
 # ----------------------------------------------------------------------
@@ -941,11 +1042,15 @@ def final_screen(agent):
 render_shell()
 
 agent = st.session_state.get("agent")
-if agent is None:
+if st.session_state.get("view") == "memory":
+    memory_screen()
+elif agent is None:
     start_screen()
 elif agent.phase in ("diagnostic", "retest"):
     quiz_screen(agent)
-elif agent.phase == "report":
-    report_screen(agent)
 else:
-    final_screen(agent)
+    sync_memory(agent)
+    if agent.phase == "report":
+        report_screen(agent)
+    else:
+        final_screen(agent)
