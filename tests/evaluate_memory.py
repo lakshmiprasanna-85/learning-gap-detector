@@ -28,6 +28,7 @@ from agent import llm                                                     # noqa
 from agent.agent import GapDetectorAgent                                  # noqa: E402
 from agent.extract import extract_profile_facts, remember_profile, remember_session   # noqa: E402
 from agent.memory import DAY, MemoryStore                                 # noqa: E402
+from agent.planner import build_plan                                      # noqa: E402
 from agent.retrieve import (build_context, estimate_tokens, full_dump_compact,         # noqa: E402
                             full_dump_json, priority_concepts, retrieve)
 
@@ -316,6 +317,28 @@ def eval_sharing():
     hard("owner is never listed in shared_with", s.get(lang["id"])["shared_with"] == ["study_planner"])
     hard("context for another agent contains no unshared facts",
          "Amazon" not in build_context(retrieve(s, plan_q, agent="study_planner", now=T0)))
+
+    # the second agent (study planner) only plans from what was shared with it
+    p = MemoryStore("planner", persist=False)
+    g, _ = p.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0)
+    lp, _ = p.upsert("weak_concept", "loops", "root gap", label="Loops", topic="Python basics", concept_id="loops", now=T0)
+    fn, _ = p.upsert("weak_concept", "functions", "root gap", label="Functions", topic="Python basics", concept_id="functions", now=T0)
+    lang, _ = p.upsert("preference", "language", "Telugu", source="stated", now=T0)
+    hard("planner with nothing shared gets an empty plan",
+         build_plan(p)["shared"] == 0 and build_plan(p)["steps"] == [])
+    p.set_sharing(lp["id"], ["study_planner"])
+    plan = build_plan(p)
+    text = str(plan)
+    hard("planner plans only the shared weak spot", [x["title"] for x in plan["steps"]][0] == "Review Loops"
+         and "Functions" not in text)
+    hard("planner never sees an unshared goal or language", "Amazon" not in text and "Telugu" not in text)
+    p.set_sharing(g["id"], ["study_planner"])
+    p.set_sharing(lang["id"], ["study_planner"])
+    plan = build_plan(p)
+    hard("after sharing, the planner uses the goal and language",
+         plan["goal"] == "crack Amazon placements" and "Telugu" in plan["steps"][0]["detail"])
+    p.delete(lp["id"])
+    hard("a deleted memory disappears from the plan", "Loops" not in str(build_plan(p)))
 
 
 # ---------------------------------------------------------------------------
