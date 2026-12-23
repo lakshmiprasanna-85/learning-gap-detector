@@ -29,12 +29,12 @@ The official submission format is a 2-minute demo video plus the GitHub link.
 | Time | Screen | What you do | What you say |
 | --- | --- | --- | --- |
 | 0:00–0:10 | Start | Point at the headline. | “A score tells you what went wrong, not why. Gap Detector walks the mistake back to the concept it depends on.” |
-| 0:10–0:25 | Start | Type `Demo Student`. In **About you**, type: `I am a CS student and I am preparing for campus placements.` Click **Remember this**. Point at **What I remember**. | “This is long-term memory: the goal, not a chat transcript. Temporary talk is skipped.” |
+| 0:10–0:25 | Start | Type `Demo Student`. Point at **What I remember** (empty at first). | “The name keys the memory. After the quiz, the weak spot and misconception are saved; no personal profile is asked.” |
 | 0:25–0:50 | Diagnostic | Click **SQL joins**, then **Start diagnostic**. Answer 3–4 questions. Get one wrong on purpose. | “The quiz is adaptive. A wrong answer is a symptom, so the agent walks back through the prerequisites instead of showing another random question.” |
-| 0:50–1:10 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is downstream. The explanation uses the remembered goal and the exact mistake.” |
-| 1:10–1:25 | My memory | Show **Weak spots**, **Misconceptions**, **About you**. Switch on **Share with study planner** for the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The study planner, a second agent, only sees what the student shares.” |
+| 0:50–1:10 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is downstream. The explanation uses the remembered mistake and the student’s own explanation style.” |
+| 1:10–1:25 | My memory | Show **Weak spots**, **Misconceptions**, **Past sessions**. Switch on **Share with study planner** for the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The study planner, a second agent, only sees what the student shares.” |
 | 1:25–1:50 | Practice / Re-test | Click **Back**, then **Practice my gaps**. Answer the two harder questions. Point at **1 of 1 gaps closed** and `Weak → Solid`. | “We re-teach the gap, then re-test only what was weak. Two questions per gap, so the loop actually closes.” |
-| 1:50–2:00 | Start again | Click **Start a new session**. Point at the remembered goal, the recent session and the closed gap. | “The next session reads this file before the first question. In our evaluation the root gap is reached in 1.50 questions instead of 3.38. The cache makes the demo quota-proof.” |
+| 1:50–2:00 | Start again | Click **Start a new session**. Point at the remembered weak spot, the recent session and the closed gap. | “The next session reads this file before the first question. In our evaluation the root gap is reached in 1.50 questions instead of 3.38. The cache makes the demo quota-proof.” |
 
 Close with: “Memory is the product, not a feature bolted on. It is portable JSON,
 model-agnostic, and the student can inspect and delete all of it.”
@@ -55,11 +55,11 @@ short take:
 
 | PS08 capability | Where it lives | What to show |
 | --- | --- | --- |
-| Extract relevant facts from conversations | `agent/llm.py::extract_facts`, `agent/extract.py` | The **About you** box saves the goal; a finished session saves weak concepts, misconceptions and a history line |
+| Extract relevant facts from conversations | `agent/llm.py::extract_facts`, `agent/extract.py` | A finished session saves weak concepts, misconceptions and a history line. `extract_facts` is available for optional free-text notes; the demo builds memory from quiz evidence. |
 | Distinguish temporary from long-term | `agent/extract.py` filters temporary talk; `agent/memory.py` types | “Today I am tired” is not saved; a goal or a misconception is |
-| Maintain preferences, goals and interaction history | `agent/memory.py` (`goal`, `preference`, `history`) | **My memory** sections, study planner header, recent sessions |
+| Maintain preferences, goals and interaction history | `agent/memory.py` (`goal`, `preference`, `history`) | **My memory** sections and recent sessions; the store also supports goal/preference items for optional notes |
 | Retrieve memories based on the current task | `agent/retrieve.py` (`build_context`, `priority_concepts`) | A diagnosis, an explanation and a plan each get a different compact memory line |
-| Resolve contradictory or outdated information | `MemoryStore.upsert`, `versions`, `refresh_staleness` | Changing the goal updates the same row; a guess cannot overwrite what the student stated; 30-day staleness |
+| Resolve contradictory or outdated information | `MemoryStore.upsert`, `versions`, `refresh_staleness` | Changing a memory updates the same row; a guess cannot overwrite what the student stated; 30-day staleness |
 | User-controlled modification and deletion | `app.py` memory screen | Edit, mark fixed, delete, delete everything, export, import |
 | Share authorized memory across agents | `shared_with`, `agent/planner.py` | **Share with study planner** toggle builds a plan; unshared facts never reach it |
 | Compact context representations | `agent/retrieve.py` compact line | 46 tokens per request on the fixture, 99% smaller than raw JSON and 85% smaller than a compact dump |
