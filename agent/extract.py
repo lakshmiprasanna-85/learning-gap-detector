@@ -130,6 +130,7 @@ _LANG_PATTERNS = [
 
 _FORMATS = [
     (re.compile(r"\bstep[- ]by[- ]step\b", re.I), "step by step"),
+    (re.compile(r"\b(short|brief|concise|simple)\s+explanations?\b", re.I), "short explanations"),
     (re.compile(r"\b(short|small|simple|quick)\s+examples?\b", re.I), "short examples"),
     (re.compile(r"\bmore\s+examples?\b", re.I), "more examples"),
     (re.compile(r"\b(diagrams?|pictures?|visuals?|visually)\b", re.I), "visual"),

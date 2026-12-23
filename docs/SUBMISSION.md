@@ -22,12 +22,13 @@ re-tests only what was weak. It also remembers the student across sessions:
 weak concepts, misconceptions and a compact session history are saved as
 portable JSON. The next session reads that memory before the first question.
 
-The app asks only for a **name**. It does not ask for a personal profile, a goal
-or a language. Memory comes from what the student actually does in the quiz.
+The app asks only for a **name** and an optional **explanation style**. It does
+not ask for a personal profile, a goal or a language. Memory comes from what the
+student actually does in the quiz, plus the style they choose.
 
 ## What the student sees
 
-1. **Name** — keys the memory for this browser. Nothing personal is requested.
+1. **Name and explanation style** — the name keys the memory; the style is an optional preference (Short, Step by step, Examples first). Nothing personal is requested.
 2. **Probe** — pick a topic and answer a short adaptive diagnostic.
 3. **Detect** — a wrong answer sends the agent backwards through the
    prerequisite graph. A weak concept whose own prerequisites are solid is a
@@ -46,9 +47,9 @@ or a language. Memory comes from what the student actually does in the quiz.
 
 | PS08 capability | Where it lives | What the judge can see |
 | --- | --- | --- |
-| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | A finished session saves weak concepts, misconceptions and a history line. `extract_facts` is available for optional free-text notes; the UI does not ask for a personal profile. |
+| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | A finished session saves weak concepts, misconceptions and a history line. The optional free-text explanation-style note uses `extract_facts`; no personal profile is required. |
 | Temporary vs long-term | `agent/extract.py`, `agent/memory.py` | “Today I am tired” is skipped; a misconception and a root gap are kept. |
-| Preferences, goals and history | `agent/memory.py` | **My memory** sections and recent sessions; the store also supports goal/preference items for optional notes. |
+| Preferences, goals and history | `agent/memory.py` | Explanation style, weak spots, misconceptions and recent sessions; goals stay optional in the store. |
 | Task-based retrieval | `agent/retrieve.py` | Diagnosis, explanation and planning each get a different compact memory line. |
 | Contradictions and outdated facts | `MemoryStore.upsert`, `versions`, `refresh_staleness` | A later memory updates the same row; a guess cannot overwrite a stated fact; 30-day staleness is visible. |
 | User-controlled modification and deletion | `app.py` memory screen | Edit, mark fixed, delete, delete everything, export, import. |
@@ -120,12 +121,12 @@ python scripts/check_gemini.py        # needs a key
 | Time | Screen | What you do | What you say |
 | --- | --- | --- | --- |
 | 0:00–0:10 | Start | Point at the headline. | “A score tells you what went wrong, not why. Gap Detector walks the mistake back to the concept it depends on.” |
-| 0:10–0:25 | Start | Type `Demo Student`. Point at **What I remember** (empty at first). | “The name keys the memory. After the quiz, the weak spot and misconception are saved; no personal profile is asked.” |
+| 0:10–0:25 | Start | Type `Demo Student`. Choose **How I like explanations → Step by step**. Point at **What I remember → Preferences**. | “This is a preference, not a profile. I ask only for a name and how you like explanations; after the quiz, the weak spot and misconception are saved.” |
 | 0:25–0:50 | Diagnostic | Click **SQL joins**, then **Start diagnostic**. Answer 3–4 questions. Get one wrong on purpose. | “The quiz is adaptive. A wrong answer is a symptom, so the agent walks back through the prerequisites instead of showing another random question.” |
 | 0:50–1:10 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is downstream. The explanation uses the remembered mistake and the student’s own explanation style.” |
-| 1:10–1:25 | My memory | Show **Weak spots**, **Misconceptions**, **Past sessions**. Switch on **Share with study planner** for the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The study planner, a second agent, only sees what the student shares.” |
+| 1:10–1:25 | My memory | Show **Preferences**, **Weak spots**, **Misconceptions**, **Past sessions**. Switch on **Share with study planner** for the explanation style and the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The planner gets the weak spot and the explanation style because I shared them; everything else stays invisible.” |
 | 1:25–1:50 | Practice / Re-test | Click **Back**, then **Practice my gaps**. Answer the two harder questions. Point at **1 of 1 gaps closed** and `Weak → Solid`. | “We re-teach the gap, then re-test only what was weak. Two questions per gap, so the loop actually closes.” |
-| 1:50–2:00 | Start again | Click **Start a new session**. Point at the remembered weak spot, the recent session and the closed gap. | “The next session reads this file before the first question. In our evaluation the root gap is reached in 1.50 questions instead of 3.38. The cache makes the demo quota-proof.” |
+| 1:50–2:00 | Start again | Click **Start a new session**. Point at the remembered explanation style, the weak spot, the recent session and the closed gap. | “The next session reads this file before the first question. In our evaluation the root gap is reached in 1.50 questions instead of 3.38. The cache makes the demo quota-proof.” |
 
 Close with: “Memory is the product, not a feature bolted on. It is portable JSON,
 model-agnostic, and the student can inspect and delete all of it.”
@@ -134,7 +135,7 @@ model-agnostic, and the student can inspect and delete all of it.”
 
 ![Start screen with the remembered session and fixed gap](screenshots/start.png)
 
-*The start screen after a re-test: last session and the fixed gap, with no personal profile box.*
+*The start screen after a re-test: explanation style, last session and the fixed gap, with no personal profile box.*
 
 ![Adaptive diagnostic](screenshots/quiz.png)
 
@@ -146,7 +147,7 @@ model-agnostic, and the student can inspect and delete all of it.”
 
 ![My memory](screenshots/memory.png)
 
-*Memory the student can inspect, share, export and delete.*
+*Preferences, weak spots, misconceptions and past sessions the student can inspect, share, export and delete.*
 
 ![Re-test result](screenshots/final.png)
 
@@ -169,10 +170,11 @@ Without a key, new topics use the conservative rule-based fallback.
 
 **Why is there no “about me” box?**  
 A profile box asks students to describe themselves, which is easy to get wrong
-and collects personal detail the agent does not need. This version remembers what
-the student actually did: the weak concept, the exact misconception, and the
-session result. `extract_facts` is still implemented and tested for optional
-free-text notes.
+and collects personal detail the agent does not need. This version asks only for a
+name and an explanation style. The optional free-text style note calls
+`extract_facts`; it extracts a study preference, not personal details. The rest of
+the memory comes from what the student actually did: the weak concept, the exact
+misconception, and the session result.
 
 **How is the memory portable?**  
 One JSON file per student. The memory screen imports and exports it, with merge

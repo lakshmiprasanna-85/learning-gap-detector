@@ -19,14 +19,14 @@ Persistent and Portable Long-Term Memory for AI Agents**.
 
 **Memory the student can inspect, share, export and delete**
 
-<img src="docs/screenshots/memory.png" alt="My memory screen with weak spots, misconceptions, planner and export" width="100%">
+<img src="docs/screenshots/memory.png" alt="My memory screen with explanation preferences, weak spots, misconceptions, planner and export" width="100%">
 
 <details>
 <summary>More screens: start, diagnostic, closed gap</summary>
 
 <br>
 
-<img src="docs/screenshots/start.png" alt="Start screen with the remembered weak spot" width="100%">
+<img src="docs/screenshots/start.png" alt="Start screen with the remembered explanation style and session" width="100%">
 
 <img src="docs/screenshots/quiz.png" alt="Adaptive diagnostic question" width="100%">
 
@@ -52,7 +52,8 @@ Most quizzes tell you the score. This one tells you the cause.
 Memory makes the second session better than the first:
 
 - weak concepts, root gaps and specific misconceptions are saved per student;
-- the start page asks only for a name; sessions save weak concepts, misconceptions and a compact history line;
+- the start page asks only for a name and an explanation style; sessions save weak concepts, misconceptions and a compact history line;
+- an optional free-text style note goes through `extract_facts`, so the student can say what helps without filling a profile;
 - the next session re-checks remembered root gaps **first**, so it finds them in fewer questions;
 - a second agent, the **study planner**, can read only the memories the student shared with it;
 - the student can edit, delete, export and import every memory item.
@@ -61,9 +62,9 @@ Memory makes the second session better than the first:
 
 | Requirement | Where it lives | What the judge can see |
 | --- | --- | --- |
-| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | A finished session saves weak concepts, misconceptions and a history line. `extract_facts` is available for optional free-text notes; the UI does not ask for a personal profile. |
-| Temporary vs long-term | `agent/extract.py`, `agent/memory.py` | “Today I am tired” is skipped; a goal or a misconception is kept |
-| Preferences, goals, history | `agent/memory.py` | **My memory** sections and recent sessions; the store also supports goal/preference items for optional notes |
+| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | A finished session saves weak concepts, misconceptions and a history line. The optional free-text explanation-style note uses `extract_facts`; the UI does not ask for a personal profile. |
+| Temporary vs long-term | `agent/extract.py`, `agent/memory.py` | “Today I am tired” is skipped; a misconception and a root gap are kept |
+| Preferences, goals, history | `agent/memory.py` | Explanation style, weak spots, misconceptions and recent sessions; goals stay optional in the store |
 | Task-based retrieval | `agent/retrieve.py` | Diagnosis, explanation and planning each get a different compact memory line |
 | Contradictions and outdated facts | `MemoryStore.upsert`, `versions`, `refresh_staleness` | Changing a memory updates the same row; a guess cannot overwrite what the student stated; 30-day staleness |
 | User-controlled modification and deletion | `app.py` memory screen | Edit, mark fixed, delete, delete everything, export, import |
