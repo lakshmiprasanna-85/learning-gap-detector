@@ -39,7 +39,7 @@ except Exception:
 CACHE_DIR = os.path.join(_ROOT, "data", "cache")
 CACHE_VERSION = 1
 
-DEFAULT_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest")
+DEFAULT_MODELS = ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash")
 MIN_CONCEPTS = 3
 MAX_CONCEPTS = 8
 MAX_QUESTIONS = 8
@@ -785,7 +785,7 @@ _EXTRACT_PROMPT = """You extract long-term facts from a student's own words.
 Student note: "{text}"
 
 Return a JSON array of facts, for example:
-[{{"type": "goal", "key": "goal", "value": "crack campus placements"}},
+[{{"type": "goal", "key": "goal", "value": "campus placements"}},
  {{"type": "preference", "key": "language", "value": "Hindi"}}]
 
 Rules:
@@ -794,6 +794,8 @@ Rules:
 - Use key "goal" for a goal and "language" for a preferred explanation language.
 - Use key "format" for a preferred explanation style (for example "short examples").
 - Keep value in the student's terms, short (under 100 characters).
+- For a goal, use a short noun phrase: "I am preparing for campus placements" becomes
+  "campus placements"; drop leading "I want to", "I am preparing for", "preparing for".
 - Return [] if there is no clear long-term fact.
 - Skip temporary talk (today, right now, this morning) and questions.
 - Never extract sensitive details: health, religion, politics, money, ID numbers, address, phone.
@@ -875,6 +877,11 @@ def _normalize_facts(raw):
         if type_ == "goal":
             key = "goal"
         value = _text(fact.get("value"), 120)
+        if type_ == "goal":
+            value = re.sub(
+                r"^(?:i\s+(?:want|need|plan|hope)\s+to\s+|i(?:'m| am)\s+(?:preparing|studying|training)\s+for\s+|preparing\s+for\s+)",
+                "", value, flags=re.I,
+            ).strip(" ,.")
         if key not in _ALLOWED_KEYS[type_] or not value or _SENSITIVE.search(value):
             continue
         marker = (type_, key, value.lower())

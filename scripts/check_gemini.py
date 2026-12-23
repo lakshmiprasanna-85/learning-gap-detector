@@ -50,7 +50,7 @@ def fail(message):
     print("  1. Open https://aistudio.google.com and create a new API key.")
     print("  2. Put it in .env as:  GEMINI_API_KEY=your_key")
     print("  3. Wait a minute if the free tier says quota exceeded, then rerun.")
-    print("  4. Try another model:  GEMINI_MODEL=gemini-2.0-flash python scripts/check_gemini.py")
+    print("  4. Try another model:  GEMINI_MODEL=gemini-3.5-flash-lite python scripts/check_gemini.py")
     return 1
 
 

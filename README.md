@@ -131,7 +131,7 @@ Design choices that make the demo reliable:
 - **Fact extraction refuses to guess.** It returns only what the student said, maps useful keys to
   `goal` and `language`, and filters sensitive details.
 - **Free-tier friendly.** Each call gets one short retry on a 429/503, a bounded output size, and a
-  fallback from `gemini-2.5-flash` to `gemini-2.0-flash` to `gemini-flash-latest`.
+  fallback from `gemini-3.5-flash-lite` to `gemini-3.5-flash` to `gemini-3.8-flash`.
 
 ### Check your Gemini key
 
@@ -171,8 +171,8 @@ Without a key, the three cached demo topics still work; any other topic needs a 
 
 Optional environment variables:
 
-- `GEMINI_MODEL` — override the model (default tries `gemini-2.5-flash`, then `gemini-2.0-flash`,
-  then `gemini-flash-latest`).
+- `GEMINI_MODEL` — override the model (default tries `gemini-3.5-flash-lite`, then
+  `gemini-3.5-flash`, then `gemini-3.8-flash`).
 
 ### Deploy
 
