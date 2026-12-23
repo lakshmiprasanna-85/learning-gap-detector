@@ -39,7 +39,7 @@ except Exception:
 CACHE_DIR = os.path.join(_ROOT, "data", "cache")
 CACHE_VERSION = 1
 
-DEFAULT_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash")
+DEFAULT_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest")
 MIN_CONCEPTS = 3
 MAX_CONCEPTS = 8
 MAX_QUESTIONS = 8
@@ -49,6 +49,12 @@ DEMO_TOPICS = ("Python basics", "SQL joins", "Photosynthesis")
 
 class LLMUnavailable(RuntimeError):
     """Gemini is not configured, is out of quota, or returned something unusable."""
+
+
+def cached_topics():
+    """Topics whose concept graph is committed under data/cache/ (offline demo)."""
+    return [t for t in DEMO_TOPICS
+            if os.path.isfile(os.path.join(CACHE_DIR, f"graph-{_slug(t)}.json"))]
 
 
 # ---------------------------------------------------------------------------
@@ -122,7 +128,34 @@ def _write_cache(filename, payload):
 # ---------------------------------------------------------------------------
 
 def _api_key():
-    return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY"):
+        value = os.environ.get(name)
+        if value and value.strip():
+            return value.strip()
+    # Streamlit Community Cloud and Streamlit secrets keep keys here.
+    path = os.path.join(_ROOT, ".streamlit", "secrets.toml")
+    if os.path.isfile(path):
+        try:
+            import tomllib
+            with open(path, "rb") as f:
+                data = tomllib.load(f)
+            candidates = [data.get("GEMINI_API_KEY")]
+            gemini = data.get("gemini")
+            if isinstance(gemini, dict):
+                candidates.append(gemini.get("api_key"))
+            for value in candidates:
+                if isinstance(value, str) and value.strip():
+                    return value.strip()
+        except Exception:
+            pass
+        try:                                  # Python 3.10 has no tomllib
+            with open(path, "r", encoding="utf-8") as f:
+                match = re.search(r'^\s*GEMINI_API_KEY\s*=\s*["\']([^"\']+)["\']', f.read(), re.M)
+            if match:
+                return match.group(1).strip()
+        except Exception:
+            pass
+    return ""
 
 
 def has_gemini():
@@ -158,8 +191,21 @@ def _response_text(response):
     return "\n".join(parts).strip()
 
 
+_RETRY_MARKERS = ("429", "resource_exhausted", "rate limit", "quota",
+                  "500", "503", "unavailable", "overloaded", "deadline", "timeout")
+
+
+def _retryable(exc):
+    text = str(exc).lower()
+    return any(marker in text for marker in _RETRY_MARKERS)
+
+
 def _call(prompt, json_mode):
-    """Ask Gemini for text or JSON. Tries the configured models in order."""
+    """Ask Gemini for text or JSON. Tries the configured models in order.
+
+    A quota or transient error gets one short retry per model, because the free
+    tier occasionally returns 429 on the first attempt and succeeds on the next.
+    """
     client = _client()
     try:
         from google.genai import types
@@ -168,18 +214,25 @@ def _call(prompt, json_mode):
 
     errors = []
     for model in _models():
-        try:
-            config = types.GenerateContentConfig(
-                temperature=0.4 if json_mode else 0.6,
-                response_mime_type="application/json" if json_mode else "text/plain",
-            )
-            response = client.models.generate_content(model=model, contents=prompt, config=config)
-            text = _response_text(response)
-            if text:
-                return text, model
-            errors.append(f"{model}: empty response")
-        except Exception as exc:                  # quota, bad key, retired model...
-            errors.append(f"{model}: {exc}")
+        for attempt in (1, 2):
+            try:
+                config = types.GenerateContentConfig(
+                    temperature=0.4 if json_mode else 0.6,
+                    response_mime_type="application/json" if json_mode else "text/plain",
+                    max_output_tokens=2048 if json_mode else 900,
+                )
+                response = client.models.generate_content(model=model, contents=prompt, config=config)
+                text = _response_text(response)
+                if text:
+                    return text, model
+                errors.append(f"{model}: empty response")
+                break
+            except Exception as exc:              # quota, bad key, retired model...
+                errors.append(f"{model}: {exc}")
+                if attempt == 1 and _retryable(exc):
+                    time.sleep(1.5)
+                    continue
+                break
     raise LLMUnavailable("; ".join(errors[-2:]) or "Gemini call failed")
 
 
@@ -771,6 +824,39 @@ _SENSITIVE = re.compile(
 )
 
 
+def _fallback_facts(text):
+    """Conservative facts from rules when Gemini is not configured or fails."""
+    try:
+        from .extract import _LANGUAGES, _rule_based_facts
+        facts = _rule_based_facts(text)
+    except Exception:
+        return []
+
+    if not any(f.get("key") == "language" for f in facts):
+        names = "|".join(_LANGUAGES)
+        match = (re.search(r"\b(?:in|into|using|with)\s+(?:simple\s+|easy\s+|plain\s+)?(" + names + r")\b", text, re.I)
+                 or re.search(r"\b(" + names + r")\s+(?:works?|is)\s+(?:best|easiest)\b", text, re.I)
+                 or re.search(r"\bmy\s+(?:preferred|first|native|main)\s+(?:language|tongue)\s+is\s+(" + names + r")\b", text, re.I))
+        if match:
+            facts.append({"type": "preference", "key": "language",
+                          "value": match.group(1).capitalize()})
+
+    cleaned = []
+    for fact in facts:
+        if fact.get("type") == "goal":
+            # "crack Amazon placements and I like explanations in Telugu"
+            # should become the goal "crack Amazon placements".
+            value = re.split(
+                r"\s+and\s+(?:i\s+)?(?:like|prefer|want|need|love|enjoy|speak|understand)\b",
+                fact.get("value", ""), maxsplit=1, flags=re.I,
+            )[0].strip(" ,.")
+            if not value:
+                continue
+            fact = {**fact, "value": value}
+        cleaned.append(fact)
+    return _normalize_facts(cleaned)
+
+
 def _normalize_facts(raw):
     if isinstance(raw, dict):
         raw = raw.get("facts")
@@ -804,17 +890,16 @@ def extract_facts(text):
     Return [{"type": "goal"|"preference", "key": str, "value": str}, ...] from
     the student's own words. Returns [] when there is nothing long-term to keep.
 
-    If Gemini is not configured, returns None instead of a list so extract.py
-    can fall back to its rule-based extractor (its code treats a non-list as
-    "the LLM did not run"). Never raises for a model failure.
+    If Gemini is not configured or fails, falls back to conservative rules
+    (goal / language / format only). Never raises for a model failure.
     """
     text = _norm(text)
     if not text:
         return []
     if not has_gemini():
-        return None
+        return _fallback_facts(text)
     try:
         raw, _ = _gemini_json(_EXTRACT_PROMPT.format(text=text.replace('"', "'")))
     except LLMUnavailable:
-        return None
+        return _fallback_facts(text)
     return _normalize_facts(raw)

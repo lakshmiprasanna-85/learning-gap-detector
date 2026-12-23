@@ -40,7 +40,7 @@ class GeminiLayerTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         llm.CACHE_DIR = self._tmp.name
         self._env = {}
-        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY"):
             self._env[name] = os.environ.pop(name, None)
 
     def tearDown(self):
@@ -84,6 +84,55 @@ class GeminiLayerTests(unittest.TestCase):
         self.assertEqual(llm._parse_json('Here you go: [1, 2] done'), [1, 2])
         with self.assertRaises(llm.LLMUnavailable):
             llm._parse_json("this is not json")
+
+    def test_api_key_can_come_from_streamlit_secrets(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, ".streamlit"))
+            with open(os.path.join(root, ".streamlit", "secrets.toml"), "w", encoding="utf-8") as f:
+                f.write('GEMINI_API_KEY = "from-secrets"\n')
+            with mock.patch.object(llm, "_ROOT", root):
+                self.assertEqual(llm._api_key(), "from-secrets")
+
+    def test_call_retries_once_on_a_quota_error(self):
+        class FakeModels:
+            calls = 0
+
+            def generate_content(self, **kwargs):
+                FakeModels.calls += 1
+                if FakeModels.calls == 1:
+                    raise RuntimeError("429 RESOURCE_EXHAUSTED")
+                return type("Response", (), {"text": "ready"})()
+
+        client = type("Client", (), {"models": FakeModels()})()
+        with mock.patch.object(llm, "_client", return_value=client), \
+                mock.patch.object(llm.time, "sleep"):
+            text, model = llm._call("ping", json_mode=False)
+        self.assertEqual(text, "ready")
+        self.assertEqual(FakeModels.calls, 2)
+        self.assertEqual(model, llm._models()[0])
+
+    def test_call_stops_after_one_try_for_a_bad_key(self):
+        class FakeModels:
+            calls = 0
+
+            def generate_content(self, **kwargs):
+                FakeModels.calls += 1
+                raise RuntimeError("API key not valid")
+
+        client = type("Client", (), {"models": FakeModels()})()
+        with mock.patch.object(llm, "_client", return_value=client), \
+                mock.patch.object(llm.time, "sleep"):
+            with self.assertRaises(llm.LLMUnavailable):
+                llm._call("ping", json_mode=True)
+        self.assertEqual(FakeModels.calls, len(llm._models()))
+
+    def test_api_key_reads_a_simple_secrets_file_without_tomllib(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, ".streamlit"))
+            with open(os.path.join(root, ".streamlit", "secrets.toml"), "w", encoding="utf-8") as f:
+                f.write('GEMINI_API_KEY = "from-regex"\nthis is not valid toml\n')
+            with mock.patch.object(llm, "_ROOT", root):
+                self.assertEqual(llm._api_key(), "from-regex")
 
     # -- questions ---------------------------------------------------------
     def test_questions_are_valid_and_difficulty_is_in_the_id(self):
@@ -177,9 +226,47 @@ class GeminiLayerTests(unittest.TestCase):
     def test_extract_facts_empty_and_unavailable(self):
         self.assertEqual(llm.extract_facts("   "), [])
         with mock.patch.object(llm, "has_gemini", return_value=False):
-            self.assertIsNone(llm.extract_facts("Please explain in Telugu"))
+            self.assertEqual(
+                llm.extract_facts("Please explain in Telugu"),
+                [{"type": "preference", "key": "language", "value": "Telugu"}],
+            )
+
+    def test_offline_facts_split_goal_from_preferences(self):
+        with mock.patch.object(llm, "has_gemini", return_value=False):
+            facts = llm.extract_facts(
+                "I want to crack Amazon placements and I like explanations in Telugu."
+            )
+        self.assertIn({"type": "goal", "key": "goal", "value": "crack Amazon placements"}, facts)
+        self.assertIn({"type": "preference", "key": "language", "value": "Telugu"}, facts)
 
     # -- committed demo cache ---------------------------------------------
+    def test_cached_topics_lists_the_three_demo_topics(self):
+        llm.CACHE_DIR = self._cache_dir
+        try:
+            self.assertEqual(llm.cached_topics(), list(llm.DEMO_TOPICS))
+        finally:
+            llm.CACHE_DIR = self._tmp.name
+
+    def test_every_demo_concept_has_both_difficulties_and_unique_ids(self):
+        llm.CACHE_DIR = self._cache_dir
+        seen = set()
+        try:
+            with mock.patch.object(llm, "has_gemini", return_value=False):
+                for topic in llm.DEMO_TOPICS:
+                    graph = llm.generate_concept_graph(topic)
+                    for concept in graph["concepts"]:
+                        for difficulty in (1, 2):
+                            questions = llm.generate_questions(concept["id"], difficulty, 2)
+                            self.assertEqual(len(questions), 2, (topic, concept["id"], difficulty))
+                            for question in questions:
+                                self.assertTrue(question["id"].startswith(concept["id"]))
+                                self.assertEqual(len(set(question["options"])), 4)
+                                self.assertIn(question["answer"], question["options"])
+                                self.assertNotIn(question["id"], seen)
+                                seen.add(question["id"])
+        finally:
+            llm.CACHE_DIR = self._tmp.name
+
     def test_demo_cache_is_committed_and_loads_offline(self):
         llm.CACHE_DIR = self._cache_dir
         try:
