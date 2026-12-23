@@ -36,7 +36,7 @@ LIGHT = dict(
     ink="#14132a", ink_text="#ffffff",
     good="#1c8f63", good_bg="#dcf6ea", warn="#9a6200", warn_bg="#fff0cf",
     bad="#d23761", bad_bg="#ffe4eb", idle="#7d7c9c", idle_bg="#eeeef7",
-    shadow="0 10px 28px -16px rgba(76,60,190,.28)", curve="#d6d9ee",
+    shadow="0 1px 2px rgba(60,50,150,.05), 0 10px 24px -16px rgba(76,60,190,.25)", curve="#d6d9ee",
 )
 DARK = dict(
     bg="#0e0d19", shell="#16152a", card="#1f1e37", line="#2d2b4c", text="#eeecff",
@@ -44,7 +44,7 @@ DARK = dict(
     ink="#eeecff", ink_text="#14132a",
     good="#4fd1a1", good_bg="#16382f", warn="#f6c35a", warn_bg="#3d3216",
     bad="#ff7a9a", bad_bg="#43192a", idle="#a3a1c7", idle_bg="#2a2945",
-    shadow="0 12px 30px -16px rgba(0,0,0,.7)", curve="#24233f",
+    shadow="0 1px 2px rgba(0,0,0,.25), 0 10px 24px -16px rgba(0,0,0,.6)", curve="#24233f",
 )
 # colours used inside the gap-map graph
 GRAPH = {
@@ -75,6 +75,7 @@ def bg_curves(color):
 STATIC_CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+:root { --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; }
 html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 .stApp [data-testid="stIconMaterial"], .stApp .material-icons { font-family: 'Material Symbols Rounded' !important; }
 
@@ -92,7 +93,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
   padding: 34px 38px 40px 118px !important;
   background: var(--shell);
   border: 1px solid var(--line);
-  border-radius: 34px;
+  border-radius: var(--r-xl);
   box-shadow: 0 40px 90px -40px rgba(52, 40, 150, .35);
 }
 [data-testid="stVerticalBlock"] { gap: 1.1rem; }
@@ -101,12 +102,12 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] .rail) { position: static; height: 0; margin-bottom: -1.1rem; }
 .rail {
   position: absolute; left: 16px; top: 16px; bottom: 16px; width: 70px;
-  background: #6c5ce7; border-radius: 26px;
+  background: #6c5ce7; border-radius: var(--r-lg);
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
 }
 .rail-item {
-  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-md); display: grid; place-items: center;
   color: rgba(255,255,255,.72);
 }
 .rail-item.on { background: #fff; color: #5a49d8; box-shadow: 0 8px 18px -8px rgba(20,10,90,.55); }
@@ -115,20 +116,30 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 
 /* Top bar */
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; color: var(--text); }
-.brand .mark { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.brand .mark { width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
 .brand .mark svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabs { display: flex; gap: 6px; }
-.tab { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tab { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; color: var(--muted); }
 .tab.on { color: var(--accent); background: var(--accent-soft); }
 
-.st-key-themepill div[role="radiogroup"] {
-  display: inline-flex; gap: 0; padding: 4px; background: var(--accent-soft); border-radius: 12px; flex-direction: row;
+.st-key-topactions { display: flex; flex-direction: row; justify-content: flex-end; gap: 10px; }
+.st-key-topactions [data-testid="stElementContainer"] { width: auto !important; }
+.stApp .st-key-topactions button[data-testid^="stBaseButton"] { min-height: 40px; padding: 6px 16px; white-space: nowrap; }
+.stApp .st-key-topactions button[data-testid^="stBaseButton"] p { font-size: 13px; }
+
+/* Clickable rail */
+[data-testid="stLayoutWrapper"]:has(> .st-key-railnav) { margin-bottom: -1.1rem; }
+.st-key-railnav { position: absolute; left: 29px; top: 38px; width: 44px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+.st-key-railnav [data-testid="stElementContainer"] { width: 44px !important; }
+.stApp .st-key-railnav button[data-testid^="stBaseButton"] {
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--r-md);
+  background: transparent; color: rgba(255,255,255,.78); box-shadow: none; justify-content: center;
 }
-.st-key-themepill label[data-testid="stRadioOption"] { margin: 0; padding: 6px 16px; border-radius: 9px; cursor: pointer; }
-.st-key-themepill label[data-testid="stRadioOption"] > div > div:first-child { display: none; }
-.st-key-themepill label[data-testid="stRadioOption"] p { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0; }
-.st-key-themepill label[data-testid="stRadioOption"][data-selected="true"] { background: var(--accent); }
-.st-key-themepill label[data-testid="stRadioOption"][data-selected="true"] p { color: #fff; }
+.stApp .st-key-railnav button[data-testid^="stBaseButton"] p { display: none; }
+.stApp .st-key-railnav button[data-testid^="stBaseButton"] [data-testid="stIconMaterial"] { font-size: 22px; color: inherit; margin: 0; }
+.stApp .st-key-railnav button[data-testid^="stBaseButton"]:hover:not(:disabled) { background: rgba(255,255,255,.16); color: #fff; }
+.stApp .st-key-railnav button[data-testid^="stBaseButton"]:disabled { opacity: .38; }
+.stApp .st-key-railnav [class*="st-key-railon_"] button[data-testid^="stBaseButton"] { background: #fff; color: #5a49d8; box-shadow: 0 8px 18px -8px rgba(20,10,90,.55); opacity: 1; }
 
 /* Headings */
 .hero { margin-bottom: 16px; }
@@ -142,7 +153,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 
 /* Cards (both HTML cards and keyed Streamlit containers) */
 .card, [class*="st-key-card"] {
-  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
   padding: 22px 24px; box-shadow: var(--shadow);
 }
 .st-key-card-topic, .st-key-card-recent, .st-key-card-legend { min-height: 300px; }
@@ -153,7 +164,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 
 /* Step cards on the start screen */
 .steps { margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.stepcard { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 20px; box-shadow: var(--shadow); }
+.stepcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 18px 20px; box-shadow: var(--shadow); }
 .stepcard svg { width: 100%; height: 92px; display: block; margin-bottom: 12px; }
 .stepcard b { display: block; font-size: 15px; margin-bottom: 4px; color: var(--text); }
 .stepcard span { font-size: 12.5px; line-height: 1.5; color: var(--muted); display: block; }
@@ -180,7 +191,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 
 /* Ring stat cards */
 .rings { margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.ringcard { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px 20px; box-shadow: var(--shadow); }
+.ringcard { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 20px; box-shadow: var(--shadow); }
 .ringcard svg { width: 68px; height: 68px; flex: none; }
 .ringtxt { font-size: 13px; font-weight: 800; fill: var(--text); }
 .rlabel { font-size: 15px; font-weight: 700; color: var(--text); }
@@ -195,7 +206,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .st-key-quizopts div[role="radiogroup"] { flex-direction: column; align-items: stretch; gap: 10px; }
 .st-key-quizopts label[data-testid="stRadioOption"] > div { width: 100%; }
 .st-key-quizopts label[data-testid="stRadioOption"] {
-  width: 100%; margin: 0; padding: 14px 18px; border: 1.5px solid var(--line); border-radius: 16px;
+  width: 100%; margin: 0; padding: 14px 18px; border: 1.5px solid var(--line); border-radius: var(--r-md);
   background: var(--card); cursor: pointer; transition: border-color .15s, background .15s;
 }
 .st-key-quizopts label[data-testid="stRadioOption"] > div > div:first-child { display: none; }
@@ -204,7 +215,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .st-key-quizopts label[data-testid="stRadioOption"][data-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
 
 .result { display: flex; align-items: center; gap: 12px; }
-.result .badge { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; }
+.result .badge { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; }
 .result .badge svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .result.good .badge { background: var(--good-bg); color: var(--good); }
 .result.bad .badge { background: var(--bad-bg); color: var(--bad); }
@@ -212,7 +223,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .answers { display: grid; gap: 8px; margin: 14px 0; font-size: 14px; }
 .answers div { display: flex; gap: 10px; align-items: baseline; color: var(--muted); }
 .answers strong { color: var(--text); }
-.explain { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: var(--text); margin-bottom: 8px; }
+.explain { background: var(--accent-soft); border-radius: var(--r-md); padding: 14px 16px; font-size: 14px; line-height: 1.55; color: var(--text); margin-bottom: 8px; }
 
 .rootitem { padding: 12px 0; border-top: 1px solid var(--line); }
 .rootitem:first-of-type { border-top: 0; padding-top: 0; }
@@ -222,7 +233,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .pair { display: flex; align-items: center; gap: 8px; }
 
 /* Inputs */
-[data-testid="stTextInputRootElement"] { background: var(--card) !important; border: 1.5px solid var(--line) !important; border-radius: 14px !important; }
+[data-testid="stTextInputRootElement"] { background: var(--card) !important; border: 1.5px solid var(--line) !important; border-radius: var(--r-md) !important; }
 [data-testid="stTextInputRootElement"] * { background: transparent !important; border-color: transparent !important; }
 [data-testid="stTextInputRootElement"]:focus-within { border-color: var(--accent) !important; }
 [data-testid="stTextInput"] input { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; font-size: 15px; font-weight: 600; padding: 12px 14px; }
@@ -230,7 +241,7 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 
 /* Buttons */
 .stApp button[kind], .stApp [data-testid^="stBaseButton"] {
-  border-radius: 14px; font-weight: 700; padding: 10px 20px; min-height: 44px;
+  border-radius: var(--r-md); font-weight: 700; padding: 10px 20px; min-height: 44px;
   border: 1.5px solid var(--line); background: var(--card); color: var(--text); transition: filter .15s, border-color .15s;
 }
 .stApp [data-testid^="stBaseButton"] p { color: inherit; font-size: 14px; font-weight: 700; }
@@ -239,33 +250,32 @@ html, body, .stApp, .stApp * { font-family: 'Plus Jakarta Sans', system-ui, -app
 .stApp button[data-testid="stBaseButton-primary"] p { color: #fff; }
 .stApp button[data-testid="stBaseButton-primary"]:hover { filter: brightness(1.08); color: #fff; }
 .stApp button[data-testid^="stBaseButton"]:disabled { opacity: .45; box-shadow: none; }
-.stApp .st-key-newbtn button[data-testid^="stBaseButton"] { background: var(--ink); border-color: var(--ink); color: var(--ink-text); box-shadow: none; }
-.stApp .st-key-newbtn button[data-testid^="stBaseButton"] p { color: var(--ink-text); }
 .stApp .st-key-chips button[data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--accent-line); }
 .stApp .st-key-chips button[data-testid^="stBaseButton"] p { font-size: 13px; color: var(--accent); }
 
 /* Memory */
 [data-testid="stRadio"] label p, [data-testid="stCheckbox"] label p, [data-testid="stToggle"] label p { color: var(--text); }
 [data-testid="stToggle"] label > div:first-child { background-color: var(--idle-bg); border-radius: 999px; }
-.st-key-card-you, .st-key-card-remember { min-height: 270px; }
-.memnote { display: flex; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+.st-key-card-you, .st-key-card-remember { min-height: 340px; }
+.memnote { display: flex; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--text); border-radius: var(--r-md); padding: 10px 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
 .memnote b { color: var(--accent); }
 [class*="st-key-memrow_"] { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
 [class*="st-key-memrow_"]:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
-[class*="st-key-memrow_"] [data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 14px; border-radius: 999px; }
-[class*="st-key-memrow_"] [data-testid^="stBaseButton"] p { font-size: 13px; }
+.stApp [class*="st-key-memrow_"] button[data-testid^="stBaseButton"] { min-height: 34px; padding: 4px 16px; border-radius: 999px; }
+.stApp [class*="st-key-memrow_"] button[data-testid^="stBaseButton"] p { font-size: 13px; }
 .st-key-memnav button[data-testid^="stBaseButton"] { min-height: 38px; padding: 6px 14px; }
-[data-testid="stTextArea"] textarea { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; font-size: 14px; font-weight: 500; background: var(--card) !important; border-radius: 14px; }
+[data-testid="stTextArea"] textarea { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; font-size: 14px; font-weight: 500; background: var(--card) !important; border-radius: var(--r-md); }
 [data-testid="stTextArea"] textarea::placeholder { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; }
-[data-testid="stTextArea"] > div, [data-testid="stTextArea"] [data-baseweb] { background: var(--card) !important; border-color: var(--line) !important; border-radius: 14px !important; }
-[data-testid="stFileUploaderDropzone"] { background: var(--card) !important; border: 1.5px dashed var(--accent-line) !important; border-radius: 14px; }
-[data-testid="stAlert"] { border-radius: 16px; }
+[data-testid="stTextArea"] > div, [data-testid="stTextArea"] [data-baseweb] { background: var(--card) !important; border-color: var(--line) !important; border-radius: var(--r-md) !important; }
+[data-testid="stFileUploaderDropzone"] { background: var(--card) !important; border: 1.5px dashed var(--accent-line) !important; border-radius: var(--r-md); }
+[data-testid="stElementToolbar"] { display: none !important; }
+[data-testid="stAlert"] { border-radius: var(--r-md); }
 [data-testid="stGraphVizChart"] svg { max-width: 100%; height: auto; }
 [data-testid="stGraphVizChart"] { overflow-x: auto; }
 
 @media (max-width: 1000px) {
-  [data-testid="stMainBlockContainer"] { padding: 24px 20px 30px 20px !important; margin: 10px; border-radius: 24px; }
-  .rail { display: none; }
+  [data-testid="stMainBlockContainer"] { padding: 24px 20px 30px 20px !important; margin: 10px; border-radius: var(--r-lg); }
+  .rail, .st-key-railnav { display: none; }
   .steps, .rings { grid-template-columns: 1fr; }
   .hero h1 { font-size: 34px; }
   .tabs { display: none; }
@@ -356,6 +366,10 @@ def get_name():
 def get_store():
     name = get_name()
     return MemoryStore(name) if name else None
+
+
+def toggle_theme():
+    st.session_state.theme_pick = "Light" if st.session_state.get("theme_pick", "Light") == "Dark" else "Dark"
 
 
 def open_memory():
@@ -496,6 +510,10 @@ ILL_LOOP = H(f"""
 def current_stage():
     if st.session_state.get("view") == "memory":
         return "memory"
+    return session_stage()
+
+
+def session_stage():
     agent = st.session_state.get("agent")
     if agent is None:
         return "start"
@@ -508,16 +526,35 @@ STAGES = [
     ("report", "map", "Gap map"),
     ("retest", "repeat", "Re-test"),
 ]
-RAIL = STAGES + [("memory", "user", "My memory")]
+# (stage, material icon, tooltip)
+RAIL = [
+    ("start", "home", "Start page (ends the current session)"),
+    ("diagnostic", "task_alt", "Diagnostic"),
+    ("report", "hub", "Gap map"),
+    ("retest", "sync", "Re-test"),
+    ("memory", "person", "My memory"),
+]
 
 
 def render_shell():
     stage = current_stage()
-    rail = "".join(
-        f'<div class="rail-item{" on" if key == stage else ""}" title="{label}">{svg(icon)}</div>'
-        for key, icon, label in RAIL
-    )
-    st.markdown(H(f'<div class="rail">{rail}</div>'), unsafe_allow_html=True)
+    st.markdown('<div class="rail"></div>', unsafe_allow_html=True)
+
+    # Clickable side icons. Home starts over, the person icon opens My memory, and the
+    # icon of the stage you are in goes back to it. Other stages are shown but not clickable.
+    in_memory = st.session_state.get("view") == "memory"
+    here = session_stage()
+    with st.container(key="railnav"):
+        for key, icon, tip in RAIL:
+            on = key == stage
+            if key == "start":
+                action, enabled = reset_session, True
+            elif key == "memory":
+                action, enabled = open_memory, True
+            else:
+                action, enabled = close_memory, (key == here and in_memory) or on
+            st.button(tip, icon=f":material/{icon}:", help=tip, disabled=not enabled, on_click=action,
+                      key=f"{'railon' if on else 'railoff'}_{key}")
 
     with st.container(key="topbar"):
         c1, c2, c3 = st.columns([3, 5, 6], vertical_alignment="center")
@@ -531,21 +568,15 @@ def render_shell():
             )
             st.markdown(H(f'<div class="tabs">{tabs}</div>'), unsafe_allow_html=True)
         with c3:
-            a, m, b = st.columns([3, 3, 3], vertical_alignment="center")
-            with m:
-                with st.container(key="memnav"):
-                    if st.session_state.get("view") == "memory":
-                        st.button("Back", on_click=close_memory)
-                    else:
-                        st.button("My memory", on_click=open_memory)
-            with a:
-                with st.container(key="themepill"):
-                    st.radio("Theme", ["Light", "Dark"], horizontal=True, key="theme_pick",
-                             label_visibility="collapsed")
-            with b:
+            with st.container(key="topactions"):
+                dark = st.session_state.get("theme_pick", "Light") == "Dark"
+                st.button("Light mode" if dark else "Dark mode",
+                          icon=":material/light_mode:" if dark else ":material/dark_mode:",
+                          on_click=toggle_theme, key="themebtn")
+                st.button("Back" if in_memory else "My memory", on_click=close_memory if in_memory else open_memory,
+                          key="memnav")
                 if "agent" in st.session_state:
-                    with st.container(key="newbtn"):
-                        st.button("New session", on_click=reset_session)
+                    st.button("New session", on_click=reset_session, key="newbtn")
 
 
 # ----------------------------------------------------------------------
