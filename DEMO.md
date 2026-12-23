@@ -124,10 +124,10 @@ and a reproducible evaluation. The idea is also specific: memory is used to find
 
 ## Submission checklist
 
-- [ ] Public repository with this README and screenshots
+- [x] Public repository with this README and screenshots
 - [ ] 2-minute demo video using the script above
-- [ ] Both team members named in the README
-- [ ] `.env` and student data not committed
+- [x] Both team members named in the README
+- [x] `.env` and student data not committed
 - [ ] PR merged into `main`
-- [ ] `python -m unittest tests.test_llm -v` passes
-- [ ] `python tests/evaluate_memory.py` passes all hard checks
+- [x] `python -m unittest tests.test_llm -v` passes
+- [x] `python tests/evaluate_memory.py` passes all hard checks
