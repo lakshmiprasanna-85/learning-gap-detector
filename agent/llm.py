@@ -785,7 +785,7 @@ _EXTRACT_PROMPT = """You extract long-term facts from a student's own words.
 Student note: "{text}"
 
 Return a JSON array of facts, for example:
-[{{"type": "goal", "key": "goal", "value": "crack Amazon placements"}},
+[{{"type": "goal", "key": "goal", "value": "crack campus placements"}},
  {{"type": "preference", "key": "language", "value": "Telugu"}}]
 
 Rules:
@@ -844,8 +844,8 @@ def _fallback_facts(text):
     cleaned = []
     for fact in facts:
         if fact.get("type") == "goal":
-            # "crack Amazon placements and I like explanations in Telugu"
-            # should become the goal "crack Amazon placements".
+            # "crack campus placements and I like explanations in Telugu"
+            # should become the goal "crack campus placements".
             value = re.split(
                 r"\s+and\s+(?:i\s+)?(?:like|prefer|want|need|love|enjoy|speak|understand)\b",
                 fact.get("value", ""), maxsplit=1, flags=re.I,

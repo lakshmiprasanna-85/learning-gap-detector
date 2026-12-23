@@ -660,7 +660,7 @@ def start_screen():
                           placeholder="Your name", label_visibility="collapsed")
             st.session_state.student = get_name()
             st.text_area("Tell us about yourself", key="about_text", height=90, label_visibility="collapsed",
-                         placeholder="For example: Please explain in Telugu. I want to crack Amazon placements.")
+                         placeholder="For example: I am a CS student preparing for campus placements. Please explain in Telugu.")
             st.button("Remember this", on_click=save_about)
             msg = st.session_state.get("about_msg")
             if msg:

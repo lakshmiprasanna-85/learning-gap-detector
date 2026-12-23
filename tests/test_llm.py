@@ -206,7 +206,7 @@ class GeminiLayerTests(unittest.TestCase):
     # -- fact extraction ---------------------------------------------------
     def test_extract_facts_filters_and_normalises(self):
         raw = [
-            {"type": "goal", "key": "goal", "value": "crack Amazon placements"},
+            {"type": "goal", "key": "goal", "value": "crack campus placements"},
             {"type": "preference", "key": "preferred_language", "value": "Telugu"},
             {"type": "preference", "key": "religion", "value": "Hindu"},
             {"type": "preference", "key": "language", "value": "call me on 9876543210"},
@@ -215,10 +215,10 @@ class GeminiLayerTests(unittest.TestCase):
         ]
         with mock.patch.object(llm, "has_gemini", return_value=True), \
                 mock.patch.object(llm, "_gemini_json", return_value=(raw, "fake")):
-            facts = llm.extract_facts("I want to crack Amazon placements and prepar for GATE in Telugu")
+            facts = llm.extract_facts("I want to crack campus placements and prepar for GATE in Telugu")
 
         self.assertEqual(facts, [
-            {"type": "goal", "key": "goal", "value": "crack Amazon placements"},
+            {"type": "goal", "key": "goal", "value": "crack campus placements"},
             {"type": "preference", "key": "language", "value": "Telugu"},
             {"type": "goal", "key": "goal", "value": "clear GATE"},
         ])
@@ -234,9 +234,9 @@ class GeminiLayerTests(unittest.TestCase):
     def test_offline_facts_split_goal_from_preferences(self):
         with mock.patch.object(llm, "has_gemini", return_value=False):
             facts = llm.extract_facts(
-                "I want to crack Amazon placements and I like explanations in Telugu."
+                "I want to crack campus placements and I like explanations in Telugu."
             )
-        self.assertIn({"type": "goal", "key": "goal", "value": "crack Amazon placements"}, facts)
+        self.assertIn({"type": "goal", "key": "goal", "value": "crack campus placements"}, facts)
         self.assertIn({"type": "preference", "key": "language", "value": "Telugu"}, facts)
 
     # -- committed demo cache ---------------------------------------------

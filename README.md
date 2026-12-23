@@ -124,7 +124,7 @@ Design choices that make the demo reliable:
 - **Graceful failure.** If Gemini is unavailable and there is no cache, demo topics still work from
   the committed cache, then from a small built-in Python set. Grading always works offline.
   Fact extraction falls back to conservative rules, and the rules still split a goal from a
-  language preference ("crack Amazon placements" + "Telugu").
+  language preference ("crack campus placements" + "Telugu").
 - **Memory context is part of the explanation cache key.** Two students with different remembered
   language or misconceptions get different explanations, and the cached file stores only a hash of
   the memory line, never the student's text.
@@ -233,7 +233,7 @@ python scripts/check_gemini.py           # live check; needs a key
 | Token savings | **99%** vs raw JSON, **85%** vs a compact dump |
 
 Memory changes the *order*, not the stopping rule: the root gap is asked much sooner, while the
-whole diagnostic is about 0.3 questions longer because the top concept is still checked. That is a
+whole diagnostic is about 0.4 questions longer because the top concept is still checked. That is a
 deliberate trade: spend one extra question to reach the cause earlier.
 
 The fixture, labels and simulated student are written by the team. The script says so on every run.

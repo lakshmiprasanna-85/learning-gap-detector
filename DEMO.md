@@ -29,7 +29,7 @@ The official submission format is a 2-minute demo video plus the GitHub link.
 | Time | Screen | What you do | What you say |
 | --- | --- | --- | --- |
 | 0:00–0:10 | Start | Point at the headline. | “A score tells you what went wrong, not why. Gap Detector walks the mistake back to the concept it depends on.” |
-| 0:10–0:25 | Start | Type `Demo Student`. In **About you**, type: `I want to crack Amazon placements and I like explanations in Telugu.` Click **Remember this**. Point at **What I remember**. | “This is long-term memory: the goal and the language, not a chat transcript. Temporary talk is skipped.” |
+| 0:10–0:25 | Start | Type `Demo Student`. In **About you**, type: `I am a CS student and I am preparing for campus placements. I like explanations in Telugu.` Click **Remember this**. Point at **What I remember**. | “This is long-term memory: the goal and the language, not a chat transcript. Temporary talk is skipped.” |
 | 0:25–0:50 | Diagnostic | Click **SQL joins**, then **Start diagnostic**. Answer 3–4 questions. Get one wrong on purpose. | “The quiz is adaptive. A wrong answer is a symptom, so the agent walks back through the prerequisites instead of showing another random question.” |
 | 0:50–1:10 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is downstream. The explanation uses the remembered language and the exact mistake.” |
 | 1:10–1:25 | My memory | Show **Weak spots**, **Misconceptions**, **About you**. Switch on **Share with study planner** for the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The study planner, a second agent, only sees what the student shares.” |
@@ -81,7 +81,7 @@ short take:
 The fixture, labels and simulated student are written by the team. The script says
 this on every run. It tests the design, not real students. Memory changes the order,
 not the stopping rule: the root gap is reached sooner, while the full diagnostic is
-about 0.3 questions longer because the top concept is still checked.
+about 0.4 questions longer because the top concept is still checked.
 
 ## If Gemini fails during the demo
 

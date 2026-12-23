@@ -101,7 +101,7 @@ def full_check():
 
     facts, elapsed = timed(
         lambda: llm.extract_facts(
-            "I want to crack Amazon placements and I like explanations in Telugu."
+            "I am a CS student and I am preparing for campus placements. I like explanations in Telugu."
         )
     )
     print(f"OK    extract_facts: {elapsed:.1f}s -> {facts}")
