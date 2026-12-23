@@ -6,7 +6,7 @@
 **Track:** PS08 — Persistent and Portable Long-Term Memory for AI Agents  
 **Repository:** <https://github.com/lakshmiprasanna-85/learning-gap-detector>  
 **Pull request:** <https://github.com/lakshmiprasanna-85/learning-gap-detector/pull/5>  
-**Demo:** 2-minute video, recorded from `DEMO.md`
+**Demo:** 2-minute video, recorded by the team from [`DEMO.md`](DEMO.md).
 
 > A score tells a student what went wrong. Gap Detector tells them why,
 > remembers it, and starts the next session smarter.
@@ -205,7 +205,7 @@ Lakshmi: the Streamlit UI, memory screens, study planner and submission polish.
 - [x] Evaluation has 0 hard failures
 - [x] Three demo topics cached
 - [x] Screenshots regenerated from the current UI
-- [x] Demo video generated (`LearningPanda_PS08_Demo.mp4`, draft voiceover; `LearningPanda_PS08_Demo.srt` included)
+- [ ] Record the 2-minute video from `DEMO.md` (Lakshmi)
 - [ ] Submit the GitHub link and the video
 - [ ] Rotate the Gemini key and revoke the GitHub token after submission
 
