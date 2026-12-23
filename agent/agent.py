@@ -104,7 +104,11 @@ class GapDetectorAgent:
             return todo[0]
 
         if self.phase == "retest":
-            return self.retest_queue.pop(0) if self.retest_queue else None
+            while self.retest_queue:
+                cid = self.retest_queue.pop(0)
+                if self.tracker.status(cid) != "solid":
+                    return cid
+            return None
 
         return None
 
@@ -210,9 +214,16 @@ class GapDetectorAgent:
         }
 
     def start_retest(self):
-        """Quiz again on every weak concept, foundations first."""
+        """Quiz again on every weak concept, foundations first.
+
+        Each weak concept gets up to two questions. A concept that was answered
+        wrong in the diagnostic starts at 0.25 mastery, and one correct answer
+        only lifts it to 0.625 (still "shaky"). Without the second question a
+        single re-test could never actually close a gap.
+        """
         if self.phase != "report":
             return
         self.phase = "retest"
-        self.retest_queue = [c for c in self.order if self.tracker.status(c) == "weak"]
+        weak = [c for c in self.order if self.tracker.status(c) == "weak"]
+        self.retest_queue = weak + weak
         self.current = None

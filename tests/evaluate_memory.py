@@ -558,12 +558,19 @@ def eval_consistency():
         resolved = {i["key"] for i in store.list("weak_concept", "resolved")}
         roots_mem = {i["key"] for i in store.list("weak_concept", "active") if i["value"] == "root gap"}
         keys = [(i["type"], i["key"]) for i in store.list()]
-        ok = (active == wrong
-              and roots_mem == (roots if not retest else set())
-              and not (resolved & active)
-              and len(keys) == len(set(keys)))
-        if retest:   # after a successful re-test everything is "improving", still tracked
-            ok = ok and all(i["value"] == "improving" for i in store.list("weak_concept", "active"))
+        if retest:
+            # A re-test now asks up to two questions per weak concept, so a
+            # student who has learned it should close every diagnosed gap.
+            ok = (not active
+                  and roots_mem == set()
+                  and wrong <= resolved
+                  and not (resolved & active)
+                  and len(keys) == len(set(keys)))
+        else:
+            ok = (active == wrong
+                  and roots_mem == roots
+                  and not (resolved & active)
+                  and len(keys) == len(set(keys)))
         all_ok &= ok
         print(f"   session {n:>2}: true gaps {sorted(roots) or '-'!s:<24} memory active={len(active)} "
               f"resolved={len(resolved)}  {'ok' if ok else 'MISMATCH'}")
