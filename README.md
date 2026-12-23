@@ -9,6 +9,8 @@ Persistent and Portable Long-Term Memory for AI Agents**.
 
 ![tests](https://github.com/lakshmiprasanna-85/learning-gap-detector/actions/workflows/tests.yml/badge.svg)
 
+**Submission packet:** [review document](docs/SUBMISSION.md) · [PDF](docs/LearningPanda_PS08_GapDetector.pdf)
+
 ## Screens
 
 **Find the root gap, not just the score**
