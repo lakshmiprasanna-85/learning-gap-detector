@@ -7,6 +7,8 @@ only that gap, and remembers the student across sessions.
 Built for the **LearningPanda National AI Agent Hackathon 2026** — problem statement **PS08:
 Persistent and Portable Long-Term Memory for AI Agents**.
 
+![tests](https://github.com/lakshmiprasanna-85/learning-gap-detector/actions/workflows/tests.yml/badge.svg)
+
 ## Screens
 
 **Find the root gap, not just the score**
