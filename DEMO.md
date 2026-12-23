@@ -78,7 +78,9 @@ short take:
 | Token savings | 99% vs raw JSON, 85% vs a compact dump |
 
 The fixture, labels and simulated student are written by the team. The script says
-this on every run. It tests the design, not real students.
+this on every run. It tests the design, not real students. Memory changes the order,
+not the stopping rule: the root gap is reached sooner, while the full diagnostic is
+about 0.3 questions longer because the top concept is still checked.
 
 ## If Gemini fails during the demo
 

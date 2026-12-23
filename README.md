@@ -230,6 +230,10 @@ python scripts/check_gemini.py           # live check; needs a key
 | Memory tokens per request | **46** on average (12–75); **0** for a new student |
 | Token savings | **99%** vs raw JSON, **85%** vs a compact dump |
 
+Memory changes the *order*, not the stopping rule: the root gap is asked much sooner, while the
+whole diagnostic is about 0.3 questions longer because the top concept is still checked. That is a
+deliberate trade: spend one extra question to reach the cause earlier.
+
 The fixture, labels and simulated student are written by the team. The script says so on every run.
 It tests the design, not real students.
 
