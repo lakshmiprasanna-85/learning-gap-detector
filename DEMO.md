@@ -125,7 +125,7 @@ and a reproducible evaluation. The idea is also specific: memory is used to find
 ## Submission checklist
 
 - [x] Public repository with this README and screenshots
-- [ ] 2-minute demo video using the script above
+- [x] 2-minute demo video using the script above (`LearningPanda_PS08_Demo.mp4`, draft voiceover; replace with your own if preferred)
 - [x] Both team members named in the README
 - [x] `.env` and student data not committed
 - [ ] PR merged into `main`

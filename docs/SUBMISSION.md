@@ -205,7 +205,7 @@ Lakshmi: the Streamlit UI, memory screens, study planner and submission polish.
 - [x] Evaluation has 0 hard failures
 - [x] Three demo topics cached
 - [x] Screenshots regenerated from the current UI
-- [ ] Record the 2-minute video from `DEMO.md`
+- [x] Demo video generated (`LearningPanda_PS08_Demo.mp4`, draft voiceover; `LearningPanda_PS08_Demo.srt` included)
 - [ ] Submit the GitHub link and the video
 - [ ] Rotate the Gemini key and revoke the GitHub token after submission
 
