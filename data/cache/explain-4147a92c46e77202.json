@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Gas exchange and stomata",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "Gas exchange happens through stomata, small pores on the leaf surface opened and closed by guard cells. Carbon dioxide diffuses in, and oxygen and water vapour diffuse out. The common mistake is thinking open stomata are always good; on a hot, dry day closing them saves water but also limits CO2. Try explaining why a plant might close its stomata even though photosynthesis then slows.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

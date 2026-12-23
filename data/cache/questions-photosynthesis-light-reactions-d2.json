@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.light-reactions",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.light-reactions-2-1",
+      "concept_id": "photosynthesis.light-reactions",
+      "question": "Where does the oxygen released in photosynthesis come from?",
+      "options": [
+        "Glucose",
+        "ATP",
+        "Water",
+        "Carbon dioxide"
+      ],
+      "answer": "Water",
+      "difficulty": 2,
+      "explanation": "Photosystem II splits water, and the oxygen atoms leave as O2."
+    },
+    {
+      "id": "photosynthesis.light-reactions-2-2",
+      "concept_id": "photosynthesis.light-reactions",
+      "question": "Which two energy carriers are produced by the light reactions?",
+      "options": [
+        "ADP and NADP+",
+        "Carbon dioxide and water",
+        "ATP and NADPH",
+        "Glucose and oxygen"
+      ],
+      "answer": "ATP and NADPH",
+      "difficulty": 2,
+      "explanation": "ATP and NADPH carry energy and electrons to the Calvin cycle."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

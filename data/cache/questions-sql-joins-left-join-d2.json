@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.left-join",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.left-join-2-1",
+      "concept_id": "sql-joins.left-join",
+      "question": "customers: 1 Ann, 2 Bo orders: two rows with customer_id 1 How many rows does customers LEFT JOIN orders return?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "3",
+      "difficulty": 2,
+      "explanation": "Ann matches two orders, so she appears twice. Bo has no order, so she appears once with NULLs. Total 3."
+    },
+    {
+      "id": "sql-joins.left-join-2-2",
+      "concept_id": "sql-joins.left-join",
+      "question": "How do you find customers with no orders using a LEFT JOIN?",
+      "options": [
+        "Add WHERE orders.customer_id IS NULL",
+        "Add WHERE orders.customer_id = NULL",
+        "Use INNER JOIN instead",
+        "Add GROUP BY customers.id"
+      ],
+      "answer": "Add WHERE orders.customer_id IS NULL",
+      "difficulty": 2,
+      "explanation": "Unmatched rows have NULL on the right side, so IS NULL selects exactly those customers."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

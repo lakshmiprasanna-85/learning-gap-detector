@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.light-reactions",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.light-reactions-1-1",
+      "concept_id": "photosynthesis.light-reactions",
+      "question": "Where do the light-dependent reactions happen?",
+      "options": [
+        "Mitochondrial matrix",
+        "Cytoplasm",
+        "Thylakoid membrane",
+        "Stroma"
+      ],
+      "answer": "Thylakoid membrane",
+      "difficulty": 1,
+      "explanation": "The light reactions use proteins in the thylakoid membrane to move electrons."
+    },
+    {
+      "id": "photosynthesis.light-reactions-1-2",
+      "concept_id": "photosynthesis.light-reactions",
+      "question": "What gas is released during the light reactions?",
+      "options": [
+        "Nitrogen",
+        "Methane",
+        "Oxygen",
+        "Carbon dioxide"
+      ],
+      "answer": "Oxygen",
+      "difficulty": 1,
+      "explanation": "Splitting water to supply electrons releases oxygen as a by-product."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

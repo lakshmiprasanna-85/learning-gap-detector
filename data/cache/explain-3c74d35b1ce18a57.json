@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Data types",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "Every value has a type, and the type decides what an operator does. Numbers are int or float, text is str, and True or False is bool. `\"3\" + \"4\"` joins two strings into \"34\", while `3 + 4` adds the numbers. The common mistake is adding text to a number; try int(\"12\") first, then add.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

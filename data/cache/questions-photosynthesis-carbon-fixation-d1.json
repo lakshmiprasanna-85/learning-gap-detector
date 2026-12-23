@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.carbon-fixation",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.carbon-fixation-1-1",
+      "concept_id": "photosynthesis.carbon-fixation",
+      "question": "What does carbon fixation mean?",
+      "options": [
+        "Splitting water",
+        "Making ATP",
+        "Turning inorganic CO2 into organic carbon compounds",
+        "Releasing oxygen"
+      ],
+      "answer": "Turning inorganic CO2 into organic carbon compounds",
+      "difficulty": 1,
+      "explanation": "CO2 is attached to an organic molecule so it can be used to build sugar."
+    },
+    {
+      "id": "photosynthesis.carbon-fixation-1-2",
+      "concept_id": "photosynthesis.carbon-fixation",
+      "question": "Which enzyme fixes carbon dioxide in the Calvin cycle?",
+      "options": [
+        "Chlorophyll",
+        "Pepsin",
+        "Rubisco",
+        "ATP synthase"
+      ],
+      "answer": "Rubisco",
+      "difficulty": 1,
+      "explanation": "Rubisco attaches CO2 to RuBP, which starts carbon fixation."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

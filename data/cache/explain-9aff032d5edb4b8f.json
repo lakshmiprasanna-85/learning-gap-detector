@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Chloroplast and chlorophyll",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A chloroplast is the plant organelle where photosynthesis happens, and chlorophyll is the green pigment inside it that absorbs light. The chlorophyll sits in the thylakoid membranes, while the stroma is the fluid around them. The common mistake is thinking chlorophyll absorbs green light best; it actually reflects much of it, which is why leaves look green. Try naming the membrane and the fluid separately before you describe the reactions.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

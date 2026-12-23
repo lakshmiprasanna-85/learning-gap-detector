@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.recursion",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.recursion-1-1",
+      "concept_id": "python-basics.recursion",
+      "question": "def f(n): return 0 if n == 0 else n + f(n - 1) What is f(3)?",
+      "options": [
+        "6",
+        "0",
+        "Infinite loop",
+        "3"
+      ],
+      "answer": "6",
+      "difficulty": 1,
+      "explanation": "f(3) = 3 + f(2) = 3 + 2 + f(1) = 3 + 2 + 1 + f(0) = 6."
+    },
+    {
+      "id": "python-basics.recursion-1-2",
+      "concept_id": "python-basics.recursion",
+      "question": "What is the base case of a recursive function?",
+      "options": [
+        "The condition where it stops calling itself",
+        "The first call to the function",
+        "A loop inside the function",
+        "The value the function returns"
+      ],
+      "answer": "The condition where it stops calling itself",
+      "difficulty": 1,
+      "explanation": "Without a base case the function would call itself forever."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

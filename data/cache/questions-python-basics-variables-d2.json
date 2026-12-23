@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.variables",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.variables-2-1",
+      "concept_id": "python-basics.variables",
+      "question": "What is x after this code? x = 1 y = x x = 2 y = x",
+      "options": [
+        "2",
+        "3",
+        "Error",
+        "1"
+      ],
+      "answer": "2",
+      "difficulty": 2,
+      "explanation": "y is assigned twice. The second assignment copies x's current value, 2."
+    },
+    {
+      "id": "python-basics.variables-2-2",
+      "concept_id": "python-basics.variables",
+      "question": "What are a and b after this code? a = 1 b = 2 a, b = b, a",
+      "options": [
+        "a = 1, b = 2",
+        "a = 2, b = 1",
+        "a = 2, b = 2",
+        "Error"
+      ],
+      "answer": "a = 2, b = 1",
+      "difficulty": 2,
+      "explanation": "The right side is evaluated first, so a gets b's old value 2 and b gets a's old value 1."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

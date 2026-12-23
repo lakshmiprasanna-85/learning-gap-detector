@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.limiting-factors",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.limiting-factors-2-1",
+      "concept_id": "photosynthesis.limiting-factors",
+      "question": "Light intensity is increased until the rate stops rising. What is now most likely limiting?",
+      "options": [
+        "Carbon dioxide concentration",
+        "Light intensity",
+        "Oxygen concentration",
+        "Chlorophyll colour"
+      ],
+      "answer": "Carbon dioxide concentration",
+      "difficulty": 2,
+      "explanation": "Once light is plentiful, another requirement such as CO2 becomes the bottleneck."
+    },
+    {
+      "id": "photosynthesis.limiting-factors-2-2",
+      "concept_id": "photosynthesis.limiting-factors",
+      "question": "Why does photosynthesis fall at very high temperatures?",
+      "options": [
+        "Enzymes such as rubisco lose their shape",
+        "Light becomes too dim",
+        "Water turns into sugar",
+        "CO2 disappears"
+      ],
+      "answer": "Enzymes such as rubisco lose their shape",
+      "difficulty": 2,
+      "explanation": "High temperature denatures enzymes, so the reactions slow even though light is strong."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

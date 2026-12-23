@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Variables",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A variable is just a name that points to a value, and `=` stores a value in that name. When Python runs `x = x + 2`, it works out the right side first and then stores the result back in x. The common mistake is reading `=` as the maths equals sign; in Python `=` assigns and `==` compares. Try x = 5, then print x + 1, and notice that x itself is still 5.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

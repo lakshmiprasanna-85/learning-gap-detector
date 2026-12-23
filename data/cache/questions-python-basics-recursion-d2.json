@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.recursion",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.recursion-2-1",
+      "concept_id": "python-basics.recursion",
+      "question": "def fact(n): return 1 if n <= 1 else n * fact(n - 1) What is fact(4)?",
+      "options": [
+        "4",
+        "12",
+        "24",
+        "120"
+      ],
+      "answer": "24",
+      "difficulty": 2,
+      "explanation": "fact(4) = 4 * 3 * 2 * 1 = 24."
+    },
+    {
+      "id": "python-basics.recursion-2-2",
+      "concept_id": "python-basics.recursion",
+      "question": "What happens if a recursive function never reaches its base case?",
+      "options": [
+        "It runs until Python raises a recursion error",
+        "It runs once",
+        "It skips the return",
+        "It returns 0"
+      ],
+      "answer": "It runs until Python raises a recursion error",
+      "difficulty": 2,
+      "explanation": "Each call adds a stack frame until Python stops it with a RecursionError."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

@@ -70,13 +70,13 @@ def fixture():
 
     P, Q, B, D, C = "Python basics", "SQL joins", "Photosynthesis", "Data structures", "C programming"
     ids = {}
-    ids["py_loops_w"] = add("weak_concept", "loops", "root gap", "Loops", P, "loops", 3)
-    ids["py_loops_m"] = add("misconception", "loops", "chose '1 2 3' instead of '0 1 2' in: for i in range(3)", "Loops", P, "loops", 3)
-    ids["py_rec_w"] = add("weak_concept", "recursion", "weak: depends on Functions", "Recursion", P, "recursion", 3)
-    ids["py_fun_w"] = add("weak_concept", "functions", "root gap", "Functions", P, "functions", 3)
-    ids["py_fun_m"] = add("misconception", "functions", "chose '6' instead of '8' in: def f(a): return a * 2", "Functions", P, "functions", 3)
-    ids["py_lst_w"] = add("weak_concept", "lists", "improving", "Lists", P, "lists", 5)
-    ids["py_var_w"] = add("weak_concept", "variables", "root gap", "Variables", P, "variables", 40, status="resolved")
+    ids["py_loops_w"] = add("weak_concept", "python-basics.loops", "root gap", "Loops", P, "python-basics.loops", 3)
+    ids["py_loops_m"] = add("misconception", "python-basics.loops", "chose '1 2 3' instead of '0 1 2' in: for i in range(3)", "Loops", P, "python-basics.loops", 3)
+    ids["py_rec_w"] = add("weak_concept", "python-basics.recursion", "weak: depends on Functions", "Recursion", P, "python-basics.recursion", 3)
+    ids["py_fun_w"] = add("weak_concept", "python-basics.functions", "root gap", "Functions", P, "python-basics.functions", 3)
+    ids["py_fun_m"] = add("misconception", "python-basics.functions", "chose '6' instead of '8' in: def f(a): return a * 2", "Functions", P, "python-basics.functions", 3)
+    ids["py_lst_w"] = add("weak_concept", "python-basics.lists", "improving", "Lists", P, "python-basics.lists", 5)
+    ids["py_var_w"] = add("weak_concept", "python-basics.variables", "root gap", "Variables", P, "python-basics.variables", 40, status="resolved")
     ids["py_hist"] = add("history", "history:a1", "Python basics: 4/9 correct; root gap: Loops, Functions", "Python basics", P, "", 5)
 
     ids["sq_key_w"] = add("weak_concept", "sql-joins.keys", "root gap", "Primary and foreign keys", Q, "sql-joins.keys", 6)
@@ -106,7 +106,7 @@ def fixture():
     return s, ids
 
 
-PY = ["variables", "conditionals", "loops", "functions", "lists", "recursion"]
+PY = ["python-basics.variables", "python-basics.conditionals", "python-basics.loops", "python-basics.functions", "python-basics.lists", "python-basics.recursion"]
 SQ = ["sql-joins.keys", "sql-joins.inner-join", "sql-joins.left-join", "sql-joins.group-by"]
 
 
@@ -117,11 +117,11 @@ def queries():
          dict(task="diagnose", topic="Python basics", concepts=PY),
          {"py_loops_w", "py_rec_w", "py_fun_w", "py_lst_w", "py_hist"}),
         ("explain Loops",
-         dict(task="explain", topic="Python basics", concepts=["loops"], related=["variables", "conditionals"],
+         dict(task="explain", topic="Python basics", concepts=["python-basics.loops"], related=["python-basics.variables", "python-basics.conditionals"],
               text="what does for i in range(3) print"),
          {"py_loops_m", "py_loops_w", "pref_lang", "pref_fmt"}),
         ("explain Recursion",
-         dict(task="explain", topic="Python basics", concepts=["recursion"], related=["functions", "conditionals"],
+         dict(task="explain", topic="Python basics", concepts=["python-basics.recursion"], related=["python-basics.functions", "python-basics.conditionals"],
               text="base case of a recursive function"),
          {"py_rec_w", "py_fun_w", "py_fun_m", "pref_lang", "pref_fmt"}),
         ("explain Inner join",
@@ -523,9 +523,9 @@ def run_session(topic, roots, store, use_memory, retest_fixed=False, now=T0):
 
 # true root gaps per session; the student improves, regresses and improves again
 SCHEDULE = [
-    ({"conditionals"}, False), ({"conditionals"}, True), ({"conditionals"}, False), (set(), False),
-    ({"functions"}, False), ({"functions"}, False), ({"functions", "loops"}, False), ({"loops"}, False),
-    (set(), False), ({"variables"}, False),
+    ({"python-basics.conditionals"}, False), ({"python-basics.conditionals"}, True), ({"python-basics.conditionals"}, False), (set(), False),
+    ({"python-basics.functions"}, False), ({"python-basics.functions"}, False), ({"python-basics.functions", "python-basics.loops"}, False), ({"python-basics.loops"}, False),
+    (set(), False), ({"python-basics.variables"}, False),
 ]
 
 
@@ -600,10 +600,10 @@ def questions_until_found(asked_order, roots):
 def eval_personalization():
     title("8. PERSONALIZATION: does memory help the agent find the gaps faster?")
     topic = "Python basics"
-    same = [{"conditionals"}, {"functions"}, {"loops"}, {"recursion"}, {"lists"}, {"variables"},
-            {"functions", "loops"}, {"conditionals", "functions"}]
-    changed = [({"conditionals"}, {"recursion"}), ({"loops"}, {"functions"}), ({"functions"}, {"lists"}),
-               ({"variables"}, {"conditionals"}), ({"recursion"}, {"loops"}), ({"lists"}, {"functions"})]
+    same = [{"python-basics.conditionals"}, {"python-basics.functions"}, {"python-basics.loops"}, {"python-basics.recursion"}, {"python-basics.lists"}, {"python-basics.variables"},
+            {"python-basics.functions", "python-basics.loops"}, {"python-basics.conditionals", "python-basics.functions"}]
+    changed = [({"python-basics.conditionals"}, {"python-basics.recursion"}), ({"python-basics.loops"}, {"python-basics.functions"}), ({"python-basics.functions"}, {"python-basics.lists"}),
+               ({"python-basics.variables"}, {"python-basics.conditionals"}), ({"python-basics.recursion"}, {"python-basics.loops"}), ({"python-basics.lists"}, {"python-basics.functions"})]
 
     def measure(remembered, truth):
         store = MemoryStore("p", persist=False)
@@ -629,8 +629,8 @@ def eval_personalization():
     # Did the explanation prompt get the right personal context?
     store, ids = fixture()
     cases = [
-        ("loops", ["variables", "conditionals"], "Python basics", ["Telugu", "short examples", "1 2 3"]),
-        ("functions", ["variables"], "Python basics", ["Telugu", "short examples", "'6' instead of '8'"]),
+        ("python-basics.loops", ["python-basics.variables", "python-basics.conditionals"], "Python basics", ["Telugu", "short examples", "1 2 3"]),
+        ("python-basics.functions", ["python-basics.variables"], "Python basics", ["Telugu", "short examples", "'6' instead of '8'"]),
         ("sql-joins.inner-join", ["sql-joins.keys"], "SQL joins", ["Telugu", "short examples", "unmatched rows"]),
         ("photosynthesis.light-reactions", [], "Photosynthesis", ["Telugu", "short examples", "make glucose"]),
     ]

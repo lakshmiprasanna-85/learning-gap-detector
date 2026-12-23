@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.left-join",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.left-join-1-1",
+      "concept_id": "sql-joins.left-join",
+      "question": "customers(id): 1, 2 orders(customer_id): 1 SELECT * FROM customers LEFT JOIN orders ON customers.id = orders.customer_id; How many rows are returned?",
+      "options": [
+        "1",
+        "2",
+        "0",
+        "3"
+      ],
+      "answer": "2",
+      "difficulty": 1,
+      "explanation": "LEFT JOIN keeps every customer. Customer 2 has no order, so its order columns are NULL."
+    },
+    {
+      "id": "sql-joins.left-join-1-2",
+      "concept_id": "sql-joins.left-join",
+      "question": "Which rows does a LEFT JOIN keep?",
+      "options": [
+        "All rows from the right table",
+        "Only unmatched rows",
+        "All rows from the left table, plus matches from the right",
+        "Only matching rows"
+      ],
+      "answer": "All rows from the left table, plus matches from the right",
+      "difficulty": 1,
+      "explanation": "The left table is the anchor. Unmatched right values become NULL."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

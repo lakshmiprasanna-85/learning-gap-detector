@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.right-join",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.right-join-1-1",
+      "concept_id": "sql-joins.right-join",
+      "question": "A RIGHT JOIN is the mirror of which join?",
+      "options": [
+        "CROSS JOIN",
+        "UNION",
+        "LEFT JOIN",
+        "INNER JOIN"
+      ],
+      "answer": "LEFT JOIN",
+      "difficulty": 1,
+      "explanation": "RIGHT JOIN keeps all rows from the right table, which is the mirror image of LEFT JOIN."
+    },
+    {
+      "id": "sql-joins.right-join-1-2",
+      "concept_id": "sql-joins.right-join",
+      "question": "customers(id): 1, 2 orders(customer_id): 2 SELECT * FROM customers RIGHT JOIN orders ON customers.id = orders.customer_id; Which customers appear?",
+      "options": [
+        "No customers",
+        "Only customer 2",
+        "Customers 1 and 2",
+        "Only customer 1"
+      ],
+      "answer": "Only customer 2",
+      "difficulty": 1,
+      "explanation": "The right table, orders, is the anchor, so only its matching customer 2 is kept."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

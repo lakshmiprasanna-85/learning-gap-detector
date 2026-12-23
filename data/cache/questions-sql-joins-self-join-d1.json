@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.self-join",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.self-join-1-1",
+      "concept_id": "sql-joins.self-join",
+      "question": "What is a self join?",
+      "options": [
+        "A join between two databases",
+        "A join that returns one row",
+        "A table joined to itself with two aliases",
+        "A join with no ON clause"
+      ],
+      "answer": "A table joined to itself with two aliases",
+      "difficulty": 1,
+      "explanation": "You give the same table two aliases so you can compare its rows with each other."
+    },
+    {
+      "id": "sql-joins.self-join-1-2",
+      "concept_id": "sql-joins.self-join",
+      "question": "employees(id, name, manager_id) Which query lists each employee with the manager's name?",
+      "options": [
+        "SELECT * FROM employees JOIN managers",
+        "SELECT name FROM employees",
+        "SELECT e.name FROM employees e, employees m",
+        "SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.manager_id = m.id"
+      ],
+      "answer": "SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.manager_id = m.id",
+      "difficulty": 1,
+      "explanation": "The table is joined to itself: e is the employee and m is the manager row whose id equals manager_id."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

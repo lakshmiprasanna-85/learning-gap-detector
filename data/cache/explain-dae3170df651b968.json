@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "ATP and NADPH",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "ATP and NADPH are the two energy carriers made by the light reactions. ATP carries chemical energy, and NADPH carries high-energy electrons, and both are used in the Calvin cycle to build sugar. The common mistake is swapping their roles. Try saying which one carries electrons and which one carries energy before you look at the next diagram.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

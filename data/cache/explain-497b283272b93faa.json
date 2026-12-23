@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "RIGHT JOIN",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A right join keeps every row from the right table, so it is the mirror image of a left join. Unmatched right rows still appear, with NULL in the left columns. The common mistake is losing track of which table is kept; many teams swap the tables and write a LEFT JOIN instead. Try rewriting one RIGHT JOIN as a LEFT JOIN with the tables swapped.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

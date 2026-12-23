@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.calvin-cycle",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.calvin-cycle-1-1",
+      "concept_id": "photosynthesis.calvin-cycle",
+      "question": "Where does the Calvin cycle happen?",
+      "options": [
+        "Mitochondrion",
+        "Stroma",
+        "Thylakoid membrane",
+        "Cytoplasm"
+      ],
+      "answer": "Stroma",
+      "difficulty": 1,
+      "explanation": "The Calvin cycle enzymes are in the stroma around the thylakoids."
+    },
+    {
+      "id": "photosynthesis.calvin-cycle-1-2",
+      "concept_id": "photosynthesis.calvin-cycle",
+      "question": "What does the Calvin cycle build using ATP and NADPH?",
+      "options": [
+        "Water",
+        "Chlorophyll",
+        "Sugar (glucose)",
+        "Oxygen"
+      ],
+      "answer": "Sugar (glucose)",
+      "difficulty": 1,
+      "explanation": "Carbon fixed in the cycle is used to make sugar."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

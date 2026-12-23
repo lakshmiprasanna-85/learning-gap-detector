@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.atp-nadph",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.atp-nadph-2-1",
+      "concept_id": "photosynthesis.atp-nadph",
+      "question": "After delivering its electrons to the Calvin cycle, NADPH becomes what?",
+      "options": [
+        "ATP",
+        "ADP",
+        "Glucose",
+        "NADP+"
+      ],
+      "answer": "NADP+",
+      "difficulty": 2,
+      "explanation": "NADP+ goes back to the light reactions to be reduced again."
+    },
+    {
+      "id": "photosynthesis.atp-nadph-2-2",
+      "concept_id": "photosynthesis.atp-nadph",
+      "question": "Why does the Calvin cycle stop in the dark even if ATP is added?",
+      "options": [
+        "Stomata close",
+        "It also needs NADPH, which the light reactions make",
+        "ATP destroys carbon dioxide",
+        "Darkness blocks glucose"
+      ],
+      "answer": "It also needs NADPH, which the light reactions make",
+      "difficulty": 2,
+      "explanation": "Reducing carbon needs electrons from NADPH as well as energy from ATP."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

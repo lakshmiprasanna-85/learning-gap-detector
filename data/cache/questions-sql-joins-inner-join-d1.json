@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.inner-join",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.inner-join-1-1",
+      "concept_id": "sql-joins.inner-join",
+      "question": "customers(id, name): (1, 'Ann'), (2, 'Bo') orders(id, customer_id): (10, 1), (11, 3) SELECT * FROM customers JOIN orders ON customers.id = orders.customer_id; How many rows are returned?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": "1",
+      "difficulty": 1,
+      "explanation": "INNER JOIN keeps only matching pairs. Order 10 matches Ann. Order 11 has no customer 3, so it is dropped."
+    },
+    {
+      "id": "sql-joins.inner-join-1-2",
+      "concept_id": "sql-joins.inner-join",
+      "question": "What does an INNER JOIN return?",
+      "options": [
+        "All rows from both tables",
+        "Only rows with no match",
+        "Only rows that have a match in both tables",
+        "All rows from the left table"
+      ],
+      "answer": "Only rows that have a match in both tables",
+      "difficulty": 1,
+      "explanation": "INNER JOIN drops rows that do not have a partner on the other side."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.chloroplast",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.chloroplast-1-1",
+      "concept_id": "photosynthesis.chloroplast",
+      "question": "In which organelle does photosynthesis take place?",
+      "options": [
+        "Ribosome",
+        "Chloroplast",
+        "Mitochondrion",
+        "Nucleus"
+      ],
+      "answer": "Chloroplast",
+      "difficulty": 1,
+      "explanation": "Chloroplasts contain chlorophyll and the machinery for photosynthesis."
+    },
+    {
+      "id": "photosynthesis.chloroplast-1-2",
+      "concept_id": "photosynthesis.chloroplast",
+      "question": "Which pigment absorbs light for photosynthesis?",
+      "options": [
+        "Melanin",
+        "Keratin",
+        "Chlorophyll",
+        "Haemoglobin"
+      ],
+      "answer": "Chlorophyll",
+      "difficulty": 1,
+      "explanation": "Chlorophyll absorbs mainly red and blue light, which is why leaves look green."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

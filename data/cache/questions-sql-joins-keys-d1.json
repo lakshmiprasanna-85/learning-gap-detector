@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.keys",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.keys-1-1",
+      "concept_id": "sql-joins.keys",
+      "question": "What is a primary key?",
+      "options": [
+        "The first column of any table",
+        "A column that may repeat values",
+        "A copy of another table's column",
+        "A column that uniquely identifies each row"
+      ],
+      "answer": "A column that uniquely identifies each row",
+      "difficulty": 1,
+      "explanation": "A primary key is unique for every row and cannot be NULL."
+    },
+    {
+      "id": "sql-joins.keys-1-2",
+      "concept_id": "sql-joins.keys",
+      "question": "A foreign key in the orders table usually stores what?",
+      "options": [
+        "The table name",
+        "The row count",
+        "A primary key value from another table",
+        "A random number"
+      ],
+      "answer": "A primary key value from another table",
+      "difficulty": 1,
+      "explanation": "A foreign key points to a primary key in another table, which is the link a join follows."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

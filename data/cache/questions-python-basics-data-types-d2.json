@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.data-types",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.data-types-2-1",
+      "concept_id": "python-basics.data-types",
+      "question": "What does \"3\" + \"4\" produce in Python?",
+      "options": [
+        "34",
+        "The number 34",
+        "Error",
+        "7"
+      ],
+      "answer": "34",
+      "difficulty": 2,
+      "explanation": "Both values are strings, so + joins them into one string instead of adding numbers."
+    },
+    {
+      "id": "python-basics.data-types-2-2",
+      "concept_id": "python-basics.data-types",
+      "question": "What is the result of int(\"12\") + 3?",
+      "options": [
+        "123",
+        "15",
+        "Error",
+        "\"12\" + 3"
+      ],
+      "answer": "15",
+      "difficulty": 2,
+      "explanation": "int(\"12\") converts the text to the number 12, and 12 + 3 is 15."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

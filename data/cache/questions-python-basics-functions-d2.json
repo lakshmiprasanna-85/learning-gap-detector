@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.functions",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.functions-2-1",
+      "concept_id": "python-basics.functions",
+      "question": "def greet(name, greeting=\"Hello\"): return greeting + \" \" + name What does greet(\"Ann\") return?",
+      "options": [
+        "Error",
+        "Hello Ann",
+        "Ann",
+        "greeting Ann"
+      ],
+      "answer": "Hello Ann",
+      "difficulty": 2,
+      "explanation": "The second argument is optional, so it uses the default value Hello."
+    },
+    {
+      "id": "python-basics.functions-2-2",
+      "concept_id": "python-basics.functions",
+      "question": "def f(x): print(x) y = f(3) What is stored in y?",
+      "options": [
+        "Error",
+        "3",
+        "None",
+        "x"
+      ],
+      "answer": "None",
+      "difficulty": 2,
+      "explanation": "f prints but does not return anything, so its result is None."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

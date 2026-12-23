@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Limiting factors",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A limiting factor is the requirement in shortest supply, and it sets the maximum rate of photosynthesis. Light intensity, carbon dioxide concentration and temperature are the usual ones. The common mistake is assuming more light always helps; once light is plentiful, CO2 becomes the limit, and very high heat denatures enzymes and slows the rate. Try reading a rate-versus-light graph and saying where the plateau starts.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

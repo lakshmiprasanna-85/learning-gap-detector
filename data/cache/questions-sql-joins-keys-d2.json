@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.keys",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.keys-2-1",
+      "concept_id": "sql-joins.keys",
+      "question": "orders.customer_id points to customers.id. What does this foreign key guarantee?",
+      "options": [
+        "Each order is meant to match an existing customer",
+        "Every customer has at least one order",
+        "The two tables are identical",
+        "customer_id is unique in orders"
+      ],
+      "answer": "Each order is meant to match an existing customer",
+      "difficulty": 2,
+      "explanation": "The foreign key links each order to a customer. It does not require every customer to have an order."
+    },
+    {
+      "id": "sql-joins.keys-2-2",
+      "concept_id": "sql-joins.keys",
+      "question": "Can a table have two foreign keys pointing to the same table?",
+      "options": [
+        "Only for integer columns",
+        "Yes, for example buyer_id and seller_id both pointing to users.id",
+        "No, only one foreign key per table",
+        "Only if the table has one row"
+      ],
+      "answer": "Yes, for example buyer_id and seller_id both pointing to users.id",
+      "difficulty": 2,
+      "explanation": "Each foreign key is just a column, so a table can reference the same table more than once for different roles."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

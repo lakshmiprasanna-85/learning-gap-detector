@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.tables-rows",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.tables-rows-2-1",
+      "concept_id": "sql-joins.tables-rows",
+      "question": "Which statement about columns is true?",
+      "options": [
+        "Each row can give a column a different type",
+        "Columns store whole records",
+        "A table can have only one column",
+        "A column has one data type shared by every row"
+      ],
+      "answer": "A column has one data type shared by every row",
+      "difficulty": 2,
+      "explanation": "A column is defined once with a type, and every row stores a value of that type."
+    },
+    {
+      "id": "sql-joins.tables-rows-2-2",
+      "concept_id": "sql-joins.tables-rows",
+      "question": "What does a NULL in a column mean?",
+      "options": [
+        "The value is unknown or missing",
+        "The value is zero",
+        "The row is deleted",
+        "The column does not exist"
+      ],
+      "answer": "The value is unknown or missing",
+      "difficulty": 2,
+      "explanation": "NULL means there is no value. It is not the number zero and not an empty string."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

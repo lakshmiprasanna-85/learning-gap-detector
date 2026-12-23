@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.full-join",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.full-join-2-1",
+      "concept_id": "sql-joins.full-join",
+      "question": "In a FULL OUTER JOIN, which rows have NULL on the left side?",
+      "options": [
+        "Matched rows",
+        "Every row",
+        "Rows that exist only in the right table",
+        "Rows that exist only in the left table"
+      ],
+      "answer": "Rows that exist only in the right table",
+      "difficulty": 2,
+      "explanation": "The left columns are NULL when no left row matched."
+    },
+    {
+      "id": "sql-joins.full-join-2-2",
+      "concept_id": "sql-joins.full-join",
+      "question": "MySQL before 8.0 had no FULL OUTER JOIN. What is the usual replacement?",
+      "options": [
+        "A CROSS JOIN",
+        "A SELF JOIN",
+        "A LEFT JOIN UNION a RIGHT JOIN",
+        "Two INNER JOINs"
+      ],
+      "answer": "A LEFT JOIN UNION a RIGHT JOIN",
+      "difficulty": 2,
+      "explanation": "Combining the two outer joins with UNION reproduces a full outer join."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

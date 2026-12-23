@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "LEFT JOIN",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A left join keeps every row from the left table, and fills the right columns with NULL when there is no match. That is why [customers LEFT JOIN orders] still shows a customer with no orders. The common mistake is adding a WHERE condition on the right table, which quietly removes the NULL rows and turns it back into an inner join. Try filtering with `orders.customer_id IS NULL` to find customers with no orders.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

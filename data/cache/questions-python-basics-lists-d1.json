@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.lists",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.lists-1-1",
+      "concept_id": "python-basics.lists",
+      "question": "nums = [10, 20, 30] What is nums[1]?",
+      "options": [
+        "20",
+        "30",
+        "Error",
+        "10"
+      ],
+      "answer": "20",
+      "difficulty": 1,
+      "explanation": "Indexing starts at 0, so index 1 is the second item."
+    },
+    {
+      "id": "python-basics.lists-1-2",
+      "concept_id": "python-basics.lists",
+      "question": "nums = [1, 2, 3] nums.append(4) What is len(nums)?",
+      "options": [
+        "4",
+        "5",
+        "Error",
+        "3"
+      ],
+      "answer": "4",
+      "difficulty": 1,
+      "explanation": "append adds one item to the end, so the list now holds four items."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}
