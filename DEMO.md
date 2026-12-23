@@ -1,6 +1,6 @@
 # Demo script and judge guide
 
-This is the 3-minute story we tell, the PS08 requirement map, and the answers to
+This is the 2-minute story we tell, the PS08 requirement map, and the answers to
 the questions judges usually ask.
 
 ## One-line pitch
@@ -22,25 +22,26 @@ the questions judges usually ask.
       **Python basics**, **SQL joins**, **Photosynthesis**. The quiz, grading,
       gap map, re-test and memory still work with no network.
 
-## The 3-minute script
+## The 2-minute script
+
+The official submission format is a 2-minute demo video plus the GitHub link.
 
 | Time | Screen | What you do | What you say |
 | --- | --- | --- | --- |
-| 0:00–0:15 | Start | Point at the headline. | “A score tells you what went wrong. It does not tell you why. Gap Detector walks the mistake back to the concept it depends on.” |
-| 0:15–0:35 | Start | Type `Demo Student`. In **About you**, type: `I want to crack Amazon placements and I like explanations in Telugu.` Click **Remember this**. Point at **What I remember**. | “This is long-term memory, not chat history. It keeps the goal and the language, and it would skip temporary talk like ‘I am tired today’.” |
-| 0:35–0:50 | Start | Click **SQL joins**, then **Start diagnostic**. | “The diagnostic is adaptive. It starts at the hardest concept and only walks backwards when an answer is wrong.” |
-| 0:50–1:20 | Diagnostic | Answer 3–5 questions. Get at least one wrong (for example a LEFT JOIN question). Show the mastery list changing. | “A wrong answer is a symptom. Watch the agent go back through the prerequisites instead of showing another random quiz.” |
-| 1:20–1:50 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is only downstream. The explanation uses the remembered language and the specific mistake.” |
-| 1:50–2:15 | My memory | Show **Weak spots**, **Misconceptions**, **About you**. Click **Share with study planner** on the weak spot. Point at the planner plan. Then show **Download my memory**. | “Every memory is typed, editable and deletable. A second agent, the study planner, only sees what the student shares. The file can move to another device.” |
-| 2:15–2:40 | Practice / Re-test | Click **Back**, then **Practice my gaps**. Answer the two harder questions and finish the re-test. Point at **1 of 1 gaps closed** and `Weak → Solid`. | “We do not stop at diagnosis. We re-teach the gap, then re-test only what was weak. Two questions per gap, so the loop actually closes.” |
-| 2:40–3:00 | Start again | Click **Start a new session**. Point at the remembered goal and language, the recent session and the closed gap. | “The next session reads this file before the first question. Our evaluation cuts the questions needed to reach every root gap from 3.38 to 1.50. Graphs and questions come from the committed cache, so the demo does not depend on quota.” |
+| 0:00–0:10 | Start | Point at the headline. | “A score tells you what went wrong, not why. Gap Detector walks the mistake back to the concept it depends on.” |
+| 0:10–0:25 | Start | Type `Demo Student`. In **About you**, type: `I want to crack Amazon placements and I like explanations in Telugu.` Click **Remember this**. Point at **What I remember**. | “This is long-term memory: the goal and the language, not a chat transcript. Temporary talk is skipped.” |
+| 0:25–0:50 | Diagnostic | Click **SQL joins**, then **Start diagnostic**. Answer 3–4 questions. Get one wrong on purpose. | “The quiz is adaptive. A wrong answer is a symptom, so the agent walks back through the prerequisites instead of showing another random question.” |
+| 0:50–1:10 | Gap map | Point at **root gap** versus the weak concept that depends on it. Read the short explanation. | “This is the root gap. The other weak concept is downstream. The explanation uses the remembered language and the exact mistake.” |
+| 1:10–1:25 | My memory | Show **Weak spots**, **Misconceptions**, **About you**. Switch on **Share with study planner** for the weak spot. Point at the plan. | “Every memory is typed, editable and deletable. The study planner, a second agent, only sees what the student shares.” |
+| 1:25–1:50 | Practice / Re-test | Click **Back**, then **Practice my gaps**. Answer the two harder questions. Point at **1 of 1 gaps closed** and `Weak → Solid`. | “We re-teach the gap, then re-test only what was weak. Two questions per gap, so the loop actually closes.” |
+| 1:50–2:00 | Start again | Click **Start a new session**. Point at the remembered goal and language, the recent session and the closed gap. | “The next session reads this file before the first question. In our evaluation the root gap is reached in 1.50 questions instead of 3.38. The cache makes the demo quota-proof.” |
 
 Close with: “Memory is the product, not a feature bolted on. It is portable JSON,
 model-agnostic, and the student can inspect and delete all of it.”
 
 ### Optional second-session proof (separate take)
 
-The 3-minute flow above closes the gap, so the next session has nothing weak to
+The 2-minute flow above closes the gap, so the next session has nothing weak to
 re-check. If a judge asks to see prioritisation live, record this as a separate
 short take:
 
@@ -124,7 +125,7 @@ and a reproducible evaluation. The idea is also specific: memory is used to find
 ## Submission checklist
 
 - [ ] Public repository with this README and screenshots
-- [ ] 2–3 minute demo video using the script above
+- [ ] 2-minute demo video using the script above
 - [ ] Both team members named in the README
 - [ ] `.env` and student data not committed
 - [ ] PR merged into `main`

@@ -206,7 +206,7 @@ scripts/
 tests/
   test_llm.py          # offline tests for the Gemini layer (20 tests)
   evaluate_memory.py   # memory evaluation (PS08)
-DEMO.md                # 3-minute demo script, PS08 map and judge Q&A
+DEMO.md                # 2-minute demo script, PS08 map and judge Q&A
 ```
 
 ## Tests
@@ -250,7 +250,7 @@ It tests the design, not real students.
 
 ## Demo script and judge guide
 
-See **[DEMO.md](DEMO.md)** for the 3-minute recording script, the PS08 capability map, the
+See **[DEMO.md](DEMO.md)** for the 2-minute recording script, the PS08 capability map, the
 evaluation numbers, fallback plans if the API quota is gone, and the judge Q&A.
 
 ## Team
