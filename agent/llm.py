@@ -786,7 +786,7 @@ Student note: "{text}"
 
 Return a JSON array of facts, for example:
 [{{"type": "goal", "key": "goal", "value": "crack campus placements"}},
- {{"type": "preference", "key": "language", "value": "Telugu"}}]
+ {{"type": "preference", "key": "language", "value": "Hindi"}}]
 
 Rules:
 - Only facts the student actually stated. Never guess or infer.
@@ -844,7 +844,7 @@ def _fallback_facts(text):
     cleaned = []
     for fact in facts:
         if fact.get("type") == "goal":
-            # "crack campus placements and I like explanations in Telugu"
+            # "crack campus placements and I like short examples"
             # should become the goal "crack campus placements".
             value = re.split(
                 r"\s+and\s+(?:i\s+)?(?:like|prefer|want|need|love|enjoy|speak|understand)\b",

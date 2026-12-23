@@ -93,7 +93,7 @@ def full_check():
 
     explanation, elapsed = timed(
         lambda: llm.explain_concept(
-            concept["name"], "missed the basic idea", "Student prefers Telugu and short examples."
+            concept["name"], "missed the basic idea", "Student prefers short examples."
         )
     )
     print(f"OK    explain_concept: {elapsed:.1f}s")
@@ -101,7 +101,7 @@ def full_check():
 
     facts, elapsed = timed(
         lambda: llm.extract_facts(
-            "I am a CS student and I am preparing for campus placements. I like explanations in Telugu."
+            "I am a CS student and I am preparing for campus placements."
         )
     )
     print(f"OK    extract_facts: {elapsed:.1f}s -> {facts}")

@@ -17,14 +17,14 @@ Persistent and Portable Long-Term Memory for AI Agents**.
 
 **Memory the student can inspect, share, export and delete**
 
-<img src="docs/screenshots/memory.png" alt="My memory screen with goal, language, weak spots, planner and export" width="100%">
+<img src="docs/screenshots/memory.png" alt="My memory screen with goal, weak spots, planner and export" width="100%">
 
 <details>
 <summary>More screens: start, diagnostic, closed gap</summary>
 
 <br>
 
-<img src="docs/screenshots/start.png" alt="Start screen with remembered goal and language" width="100%">
+<img src="docs/screenshots/start.png" alt="Start screen with the remembered goal" width="100%">
 
 <img src="docs/screenshots/quiz.png" alt="Adaptive diagnostic question" width="100%">
 
@@ -59,7 +59,7 @@ Memory makes the second session better than the first:
 
 | Requirement | Where it lives | What the judge can see |
 | --- | --- | --- |
-| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | The **About you** box saves goal and language; a finished session saves weak concepts, misconceptions and a history line |
+| Extract relevant facts | `agent/llm.py::extract_facts`, `agent/extract.py` | The **About you** box saves the goal; a finished session saves weak concepts, misconceptions and a history line |
 | Temporary vs long-term | `agent/extract.py`, `agent/memory.py` | “Today I am tired” is skipped; a goal or a misconception is kept |
 | Preferences, goals, history | `agent/memory.py` | **My memory** sections, planner header, recent sessions |
 | Task-based retrieval | `agent/retrieve.py` | Diagnosis, explanation and planning each get a different compact memory line |
@@ -124,7 +124,7 @@ Design choices that make the demo reliable:
 - **Graceful failure.** If Gemini is unavailable and there is no cache, demo topics still work from
   the committed cache, then from a small built-in Python set. Grading always works offline.
   Fact extraction falls back to conservative rules, and the rules still split a goal from a
-  language preference ("crack campus placements" + "Telugu").
+  language preference when the student states one.
 - **Memory context is part of the explanation cache key.** Two students with different remembered
   language or misconceptions get different explanations, and the cached file stores only a hash of
   the memory line, never the student's text.
