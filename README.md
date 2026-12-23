@@ -258,7 +258,16 @@ evaluation numbers, fallback plans if the API quota is gone, and the judge Q&A.
 
 ## Team
 
-- Lakshmi Prasanna
-- Abhinav
+- Lakshmi Prasanna Kolli
+- Abhinav Shukla
+
+## AI tools used
+
+AI coding tools were used in this project, as the hackathon rules require us to declare.
+
+- **Claude (Anthropic)** was used by Lakshmi Prasanna to help build the agent core, the Streamlit interface, the long-term memory layer, the study planner and the memory evaluation script. She directed the work, ran and tested everything on her own machine, and reviewed each change before merging.
+- **OpenHands** (an AI coding agent) was used by Abhinav Shukla to help build the Gemini layer (`agent/llm.py`), its tests and the submission documents.
+
+All code was written during the hackathon window. The ideas, the design choices and the final decisions were made by the two of us.
 
 Build window: 18–25 Dec 2026.
