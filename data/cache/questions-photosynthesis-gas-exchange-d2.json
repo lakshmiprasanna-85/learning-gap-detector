@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.gas-exchange",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.gas-exchange-2-1",
+      "concept_id": "photosynthesis.gas-exchange",
+      "question": "Why does a plant close its stomata on a hot, dry day?",
+      "options": [
+        "To take in more CO2",
+        "To release more oxygen",
+        "To absorb more light",
+        "To save water, even though it slows CO2 uptake"
+      ],
+      "answer": "To save water, even though it slows CO2 uptake",
+      "difficulty": 2,
+      "explanation": "Closing stomata cuts transpiration but also limits CO2, which can reduce photosynthesis."
+    },
+    {
+      "id": "photosynthesis.gas-exchange-2-2",
+      "concept_id": "photosynthesis.gas-exchange",
+      "question": "Most CO2 enters a leaf through stomata on which side?",
+      "options": [
+        "The stem",
+        "The roots",
+        "The underside, where there are usually more stomata",
+        "The upper side only"
+      ],
+      "answer": "The underside, where there are usually more stomata",
+      "difficulty": 2,
+      "explanation": "The lower surface usually has more stomata and less direct sun, which reduces water loss."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

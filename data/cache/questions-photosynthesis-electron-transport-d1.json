@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.electron-transport",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.electron-transport-1-1",
+      "concept_id": "photosynthesis.electron-transport",
+      "question": "What moves along the electron transport chain in the thylakoid membrane?",
+      "options": [
+        "Glucose molecules",
+        "Electrons",
+        "Protons only",
+        "Carbon atoms"
+      ],
+      "answer": "Electrons",
+      "difficulty": 1,
+      "explanation": "Excited electrons pass between protein complexes, releasing energy at each step."
+    },
+    {
+      "id": "photosynthesis.electron-transport-1-2",
+      "concept_id": "photosynthesis.electron-transport",
+      "question": "What is pumped across the thylakoid membrane to build a gradient?",
+      "options": [
+        "Electrons",
+        "Oxygen",
+        "Glucose",
+        "Protons (H+)"
+      ],
+      "answer": "Protons (H+)",
+      "difficulty": 1,
+      "explanation": "The proton gradient drives ATP synthase to make ATP."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

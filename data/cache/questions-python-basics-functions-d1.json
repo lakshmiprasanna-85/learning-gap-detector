@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.functions",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.functions-1-1",
+      "concept_id": "python-basics.functions",
+      "question": "def double(a): return a * 2 What does double(4) return?",
+      "options": [
+        "None",
+        "4",
+        "6",
+        "8"
+      ],
+      "answer": "8",
+      "difficulty": 1,
+      "explanation": "The function returns its input multiplied by 2, so 4 * 2 = 8."
+    },
+    {
+      "id": "python-basics.functions-1-2",
+      "concept_id": "python-basics.functions",
+      "question": "What is the value a function sends back with return called?",
+      "options": [
+        "argument",
+        "parameter",
+        "return value",
+        "loop"
+      ],
+      "answer": "return value",
+      "difficulty": 1,
+      "explanation": "The value after return is handed back to the code that called the function."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

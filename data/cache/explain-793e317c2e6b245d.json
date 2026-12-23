@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Calvin cycle",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "The Calvin cycle happens in the stroma and uses ATP and NADPH to turn carbon dioxide into sugar. It is called light-independent because it uses the products of the light reactions rather than light itself, and RuBP is regenerated each turn. The common mistake is thinking it can run in the dark with no ATP or NADPH. Try listing its inputs and outputs in one line.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

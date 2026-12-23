@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Recursion",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A recursive function solves a problem by calling itself on a smaller input, and it stops at a base case. For example, f(3) = 3 + f(2) = 3 + 2 + f(1), and f(0) returns 0. The common mistake is forgetting the base case, or calling itself with the same input so it never shrinks. Try writing the chain for f(3) by hand before running it.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

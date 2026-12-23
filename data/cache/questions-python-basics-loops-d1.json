@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.loops",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.loops-1-1",
+      "concept_id": "python-basics.loops",
+      "question": "What prints? for i in range(3): print(i)",
+      "options": [
+        "0 1 2 3",
+        "Error",
+        "0 1 2",
+        "1 2 3"
+      ],
+      "answer": "0 1 2",
+      "difficulty": 1,
+      "explanation": "range(3) gives 0, 1, 2. It stops before 3."
+    },
+    {
+      "id": "python-basics.loops-1-2",
+      "concept_id": "python-basics.loops",
+      "question": "How many times does the body run? for i in range(5): print(i)",
+      "options": [
+        "5",
+        "6",
+        "0",
+        "4"
+      ],
+      "answer": "5",
+      "difficulty": 1,
+      "explanation": "range(5) produces five values: 0, 1, 2, 3, 4."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

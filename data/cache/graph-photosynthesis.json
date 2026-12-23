@@ -1,0 +1,69 @@
+{
+  "kind": "concept_graph",
+  "topic": "Photosynthesis",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "graph": {
+    "topic": "Photosynthesis",
+    "concepts": [
+      {
+        "id": "photosynthesis.chloroplast",
+        "name": "Chloroplast and chlorophyll",
+        "prerequisites": []
+      },
+      {
+        "id": "photosynthesis.light-reactions",
+        "name": "Light-dependent reactions",
+        "prerequisites": [
+          "photosynthesis.chloroplast"
+        ]
+      },
+      {
+        "id": "photosynthesis.electron-transport",
+        "name": "Electron transport chain",
+        "prerequisites": [
+          "photosynthesis.light-reactions"
+        ]
+      },
+      {
+        "id": "photosynthesis.atp-nadph",
+        "name": "ATP and NADPH",
+        "prerequisites": [
+          "photosynthesis.light-reactions",
+          "photosynthesis.electron-transport"
+        ]
+      },
+      {
+        "id": "photosynthesis.calvin-cycle",
+        "name": "Calvin cycle",
+        "prerequisites": [
+          "photosynthesis.atp-nadph"
+        ]
+      },
+      {
+        "id": "photosynthesis.carbon-fixation",
+        "name": "Carbon fixation",
+        "prerequisites": [
+          "photosynthesis.calvin-cycle"
+        ]
+      },
+      {
+        "id": "photosynthesis.limiting-factors",
+        "name": "Limiting factors",
+        "prerequisites": [
+          "photosynthesis.light-reactions",
+          "photosynthesis.calvin-cycle"
+        ]
+      },
+      {
+        "id": "photosynthesis.gas-exchange",
+        "name": "Gas exchange and stomata",
+        "prerequisites": [
+          "photosynthesis.chloroplast"
+        ]
+      }
+    ]
+  },
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

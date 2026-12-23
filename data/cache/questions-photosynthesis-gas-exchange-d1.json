@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.gas-exchange",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.gas-exchange-1-1",
+      "concept_id": "photosynthesis.gas-exchange",
+      "question": "Through which pores do leaves take in CO2?",
+      "options": [
+        "Cuticle",
+        "Stomata",
+        "Xylem",
+        "Root hairs"
+      ],
+      "answer": "Stomata",
+      "difficulty": 1,
+      "explanation": "Stomata are small openings in the leaf surface controlled by guard cells."
+    },
+    {
+      "id": "photosynthesis.gas-exchange-1-2",
+      "concept_id": "photosynthesis.gas-exchange",
+      "question": "Which cells open and close a stoma?",
+      "options": [
+        "Root cells",
+        "Xylem cells",
+        "Guard cells",
+        "Palisade cells"
+      ],
+      "answer": "Guard cells",
+      "difficulty": 1,
+      "explanation": "Guard cells change shape with water pressure to open or close the pore."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

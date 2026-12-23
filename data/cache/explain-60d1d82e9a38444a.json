@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Electron transport chain",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "In the electron transport chain, excited electrons move between protein complexes in the thylakoid membrane. The energy released pumps protons into the thylakoid space, and those protons flowing back through ATP synthase make ATP. The common mistake is thinking the electrons themselves are stored; the useful product is the proton gradient and the ATP it drives. Try tracing one electron from photosystem II to NADPH.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

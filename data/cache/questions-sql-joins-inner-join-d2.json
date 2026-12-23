@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.inner-join",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.inner-join-2-1",
+      "concept_id": "sql-joins.inner-join",
+      "question": "Table A has ids 1 and 2. Table B has ids 2 and 3. A JOIN B ON A.id = B.id returns which ids?",
+      "options": [
+        "2 and 3",
+        "1, 2 and 3",
+        "2",
+        "1 and 2"
+      ],
+      "answer": "2",
+      "difficulty": 2,
+      "explanation": "Only the id present in both tables, 2, survives an inner join."
+    },
+    {
+      "id": "sql-joins.inner-join-2-2",
+      "concept_id": "sql-joins.inner-join",
+      "question": "What happens to an INNER JOIN row when one side has NULL in the join column?",
+      "options": [
+        "It matches every row",
+        "It becomes zero",
+        "It raises an error",
+        "It cannot match, so it is dropped"
+      ],
+      "answer": "It cannot match, so it is dropped",
+      "difficulty": 2,
+      "explanation": "NULL is not equal to anything, even another NULL, so it never satisfies the join condition."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

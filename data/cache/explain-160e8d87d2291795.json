@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Primary and foreign keys",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A primary key uniquely identifies each row, and a foreign key stores a primary key value from another table. That link is exactly what a join follows: orders.customer_id points at customers.id. The common mistake is thinking a foreign key must be unique; it can repeat, because one customer can have many orders. Try listing which side is unique before you write a join.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

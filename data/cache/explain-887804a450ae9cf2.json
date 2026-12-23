@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Lists",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A list keeps items in order, and each item is reached by an index that starts at 0. So in [10, 20, 30], index 1 is 20, and a negative index such as -1 counts from the end. The common mistake is assuming the first item has index 1. Try nums[-1] on a short list and check you get the last item.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

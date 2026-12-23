@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Loops",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A for loop repeats the same block once for each value it is given. `range(3)` gives 0, 1 and 2, so the body runs three times and never sees 3. The common mistake is an off-by-one: range stops before its end value. Try printing list(range(2, 10, 2)) and count the values before you predict the loop count.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

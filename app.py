@@ -7,7 +7,7 @@ import streamlit as st
 
 from agent import llm, storage
 from agent.agent import GapDetectorAgent
-from agent.extract import remember_profile, remember_session
+from agent.extract import extract_profile_facts, remember_session
 from agent.memory import MemoryStore, slugify
 from agent.planner import PLANNER, build_plan
 from agent.retrieve import build_context, priority_concepts, retrieve
@@ -368,6 +368,50 @@ def get_store():
     return MemoryStore(name) if name else None
 
 
+STYLE_OPTIONS = ["Not set", "Short", "Step by step", "Examples first"]
+
+
+def save_style():
+    store = get_store()
+    if store is None:
+        return
+    value = st.session_state.get("explain_style", "Not set")
+    existing = store.find("preference", "format")
+    if value == "Not set":
+        if existing:
+            store.delete(existing["id"])
+        st.session_state.pref_msg = ("idle", "Explanation style cleared.")
+        return
+    store.upsert("preference", "format", value, label="Explanation style",
+                 source="stated", confidence=0.9)
+    st.session_state.pref_msg = ("good", f"Explanation style: {value}.")
+
+
+def save_preference_note():
+    store = get_store()
+    if store is None:
+        st.session_state.pref_msg = ("warn", "Type your name first, so I know whose memory to use.")
+        return
+    text = str(st.session_state.get("pref_note", "")).strip()
+    if not text:
+        st.session_state.pref_msg = ("warn", "Write a short study preference first.")
+        return
+    try:
+        facts = [f for f in extract_profile_facts(text) if f["type"] == "preference"]
+    except Exception:
+        facts = []
+    if not facts:
+        st.session_state.pref_msg = ("idle", "No study preference found. Try: short explanations with examples.")
+        return
+    for f in facts:
+        key = f["key"] if f["key"] in ("format", "language") else "format"
+        if key == "format":
+            key = "format_note"
+        label = "Language" if key == "language" else "Explanation note"
+        store.upsert("preference", key, f["value"], label=label, source="stated", confidence=0.9)
+    st.session_state.pref_msg = ("good", "Remembered: " + ", ".join(f"{f['key']} = {f['value']}" for f in facts))
+    st.session_state.pref_note = ""
+
 def toggle_theme():
     st.session_state.theme_pick = "Light" if st.session_state.get("theme_pick", "Light") == "Dark" else "Dark"
 
@@ -409,25 +453,6 @@ def sync_memory(agent):
     except Exception:
         pass                           # memory is a bonus, never crash the quiz for it
     agent.mem_phase = agent.phase
-
-
-def save_about():
-    store = get_store()
-    if store is None:
-        st.session_state.about_msg = ("warn", "Type your name first, so I know whose memory to use.")
-        return
-    text = st.session_state.get("about_text", "")
-    done = remember_profile(store, text)
-    if done:
-        facts = []
-        for t, k, _ in done:
-            it = store.find(t, k)
-            facts.append(f"{k} = {it['value']}")
-        st.session_state.about_msg = ("good", "Remembered: " + ", ".join(facts))
-        st.session_state.about_text = ""
-    else:
-        st.session_state.about_msg = (
-            "idle", "Nothing long-term to remember there. I skip temporary things like 'today' or 'right now'.")
 
 
 def show_graph(dot):
@@ -681,39 +706,59 @@ def start_screen():
             st.markdown("".join(H(f'<div class="lrow">{status_chip(s)}<span>{e(t)}</span></div>') for s, t in rows),
                         unsafe_allow_html=True)
 
-    y1, y2 = st.columns([7, 5])
+    y1, y2 = st.columns([5, 7])
     with y1:
         with st.container(key="card-you"):
-            st.markdown('<div class="ctitle">About you</div>'
-                        '<div class="csub">I remember what matters across sessions: your weak concepts, your goal and how you like to learn. Temporary things are not saved.</div>',
+            st.markdown('<div class="ctitle">Your name</div>'
+                        '<div class="csub">This name keys your memory on this browser. I save weak concepts, misconceptions, session history and how you like explanations, not a personal profile.</div>',
                         unsafe_allow_html=True)
             st.text_input("Your name", value=st.session_state.get("student", ""), key="student_name",
                           placeholder="Your name", label_visibility="collapsed")
             st.session_state.student = get_name()
-            st.text_area("Tell us about yourself", key="about_text", height=90, label_visibility="collapsed",
-                         placeholder="For example: Please explain in Telugu. I want to crack Amazon placements.")
-            st.button("Remember this", on_click=save_about)
-            msg = st.session_state.get("about_msg")
-            if msg:
-                kind, text = msg
-                st.markdown(H(f'<div style="margin-top:10px">{chip(text, kind)}</div>'), unsafe_allow_html=True)
+            store = get_store()
+            saved_style = store.find("preference", "format") if store else None
+            style_options = list(STYLE_OPTIONS)
+            if saved_style and saved_style["value"] not in style_options:
+                style_options.append(saved_style["value"])
+            saved_value = saved_style["value"] if saved_style and saved_style["value"] in style_options else "Not set"
+            st.markdown('<div class="csub" style="margin:14px 0 4px">How I like explanations</div>', unsafe_allow_html=True)
+            st.selectbox("Explanation style", style_options, index=style_options.index(saved_value),
+                         key="explain_style", on_change=save_style, label_visibility="collapsed",
+                         disabled=not bool(get_name()))
+            with st.expander("Or describe your explanation style (optional)"):
+                st.text_input("Study preference", key="pref_note", label_visibility="collapsed",
+                              placeholder="e.g. short explanations with examples")
+                st.button("Save preference", on_click=save_preference_note)
+            pref_msg = st.session_state.get("pref_msg")
+            if pref_msg:
+                kind, text = pref_msg
+                st.markdown(H(f'<div style="margin-top:8px">{chip(text, kind)}</div>'), unsafe_allow_html=True)
+            st.markdown('<div class="csub" style="margin:10px 0 0">Use the same name next time to continue where you left off.</div>',
+                        unsafe_allow_html=True)
     with y2:
         with st.container(key="card-remember"):
             st.markdown('<div class="ctitle">What I remember</div>', unsafe_allow_html=True)
             mem = get_store()
-            live = [i for i in mem.list() if i["status"] != "resolved"] if mem else []
-            if live:
-                about = [i for i in live if i["type"] in ("goal", "preference")]
-                weak = [i for i in live if i["type"] == "weak_concept"]
-                rows = "".join(
-                    H(f'<div class="srow"><div><b>{e(i["key"].capitalize())}</b><small>{e(i["value"])}</small></div></div>')
-                    for i in about)
-                if weak:
-                    rows += H(f'<div class="srow"><div><b>Weak spots</b><small>{e(", ".join(i["label"] for i in weak[:6]))}</small></div></div>')
+            items = mem.list() if mem else []
+            weak = [i for i in items if i["type"] == "weak_concept" and i["status"] != "resolved"]
+            fixed = [i for i in items if i["type"] == "weak_concept" and i["status"] == "resolved"]
+            history = sorted((i for i in items if i["type"] == "history"), key=lambda i: -i["updated_at"])
+            rows = ""
+            prefs = [i for i in items if i["type"] == "preference" and i["status"] != "resolved"]
+            if prefs:
+                lines = ", ".join(f"{i.get('label') or i['key']}: {i['value']}" for i in prefs[:3])
+                rows += H(f'<div class="srow"><div><b>Preferences</b><small>{e(lines)}</small></div></div>')
+            if weak:
+                rows += H(f'<div class="srow"><div><b>Weak spots</b><small>{e(", ".join(i["label"] for i in weak[:6]))}</small></div></div>')
+            if history:
+                rows += H(f'<div class="srow"><div><b>Last session</b><small>{e(history[0]["value"])}</small></div></div>')
+            if fixed:
+                rows += H(f'<div class="srow"><div><b>Fixed</b><small>{e(", ".join(i["label"] for i in fixed[:4]))}</small></div></div>')
+            if rows:
                 st.markdown(rows, unsafe_allow_html=True)
                 st.button("Open My memory", on_click=open_memory, key="open_mem_card")
             else:
-                st.markdown('<div class="csub" style="margin:0">Nothing yet. Add your name and a few words about yourself, or finish a session, and I will remember the long-term parts for next time.</div>',
+                st.markdown('<div class="csub" style="margin:0">Nothing yet. Set an explanation style or finish a session, and I will remember the long-term parts.</div>',
                             unsafe_allow_html=True)
 
 
@@ -911,13 +956,21 @@ def final_screen(agent):
 # My memory screen
 # ----------------------------------------------------------------------
 def do_delete(name, item_id):
-    MemoryStore(name).delete(item_id)
+    store = MemoryStore(name)
+    it = store.get(item_id)
+    store.delete(item_id)
+    if it and it.get("type") == "preference" and it.get("key") == "format":
+        st.session_state.pop("explain_style", None)
 
 
 def do_edit(name, item_id, key):
     value = str(st.session_state.get(key, "")).strip()
     if value:
-        MemoryStore(name).edit(item_id, value)
+        store = MemoryStore(name)
+        it = store.get(item_id)
+        store.edit(item_id, value)
+        if it and it.get("type") == "preference" and it.get("key") == "format":
+            st.session_state.explain_style = value
 
 
 def do_fixed(name, item_id):
@@ -931,6 +984,8 @@ def do_share(name, item_id, key):
 def do_clear(name):
     MemoryStore(name).clear()
     st.session_state.pop("wipe_ok", None)
+    st.session_state.pop("explain_style", None)
+    st.session_state.pop("pref_note", None)
 
 
 def do_import(name):
@@ -943,12 +998,13 @@ def do_import(name):
         n = MemoryStore(name).import_json(up.getvalue().decode("utf-8"), mode=mode)
         st.session_state.imp_msg = ("success", f"Imported. {n} memories added or updated.")
         st.session_state.imp_n = st.session_state.get("imp_n", 0) + 1
+        st.session_state.pop("explain_style", None)
     except (ValueError, UnicodeDecodeError) as ex:
         st.session_state.imp_msg = ("error", f"That file could not be imported, so nothing changed. {ex}")
 
 
 SECTIONS = [
-    ("About you", ("goal", "preference"), "Things you told me. I use them to explain in your style."),
+    ("Preferences", ("preference",), "How you like explanations. I use this when I teach a gap."),
     ("Weak spots", ("weak_concept",), "Concepts I found hard for you. I check these first next time."),
     ("Misconceptions", ("misconception",), "Specific wrong ideas I noticed in your answers."),
     ("Past sessions", ("history",), "One line per session."),
@@ -967,8 +1023,8 @@ def memory_row(name, it):
         title = it["label"]
         sub = it["value"]
     else:
-        title = it["key"].capitalize()
-        sub = it["value"]
+        title = (it.get("label") or it["key"]).replace("_", " ").capitalize()
+        sub = it["value"][0].upper() + it["value"][1:]
     iid = it["id"]
     with st.container(key=f"memrow_{iid}"):
         st.markdown(H(f'<div class="srow"><div><b>{e(title)}</b><small>{e(sub)}</small></div>'
@@ -991,12 +1047,12 @@ def memory_row(name, it):
 
 
 def memory_screen():
-    hero("My memory", "Everything I remember about you. Fix it, share it or delete it any time.", small=True)
+    hero("My memory", "Everything I remember for this name. Fix it, share it or delete it any time.", small=True)
     name = get_name()
     store = get_store()
     if store is None:
         with st.container(key="card-nomem"):
-            st.markdown('<div class="ctitle">No name yet</div><div class="csub" style="margin:0 0 12px">Go back, type your name in the About you box, and your memory will show up here.</div>',
+            st.markdown('<div class="ctitle">No name yet</div><div class="csub" style="margin:0 0 12px">Go back and type your name on the start page, and your memory will show up here.</div>',
                         unsafe_allow_html=True)
             st.button("Back to start", on_click=close_memory, type="primary", key="nomem_back")
         return
@@ -1007,7 +1063,7 @@ def memory_screen():
     with left:
         if not items:
             with st.container(key="card-memempty"):
-                st.markdown(H(f'<div class="ctitle">Nothing remembered for {e(name)} yet</div><div class="csub" style="margin:0">Tell me about yourself on the start page, or finish a session. Long-term facts appear here.</div>'),
+                st.markdown(H(f'<div class="ctitle">Nothing remembered for {e(name)} yet</div><div class="csub" style="margin:0">Finish a session and the long-term parts appear here.</div>'),
                             unsafe_allow_html=True)
         for n, (title, types, sub) in enumerate(SECTIONS):
             group = [i for i in items if i["type"] in types]
@@ -1027,7 +1083,7 @@ def memory_screen():
                         '<div class="csub">A second agent that uses the same memory. It only sees what you switch on with Share.</div>',
                         unsafe_allow_html=True)
             if not plan["shared"]:
-                st.markdown('<div class="csub" style="margin:0">Nothing shared yet. Switch on Share for a weak spot or your goal and a plan appears here.</div>',
+                st.markdown('<div class="csub" style="margin:0">Nothing shared yet. Switch on Share for a weak spot and a plan appears here.</div>',
                             unsafe_allow_html=True)
             else:
                 head = []
@@ -1035,6 +1091,8 @@ def memory_screen():
                     head.append(f"Goal: {plan['goal']}")
                 if plan["language"]:
                     head.append(f"Language: {plan['language']}")
+                if plan.get("format"):
+                    head.append(f"Explanation: {plan['format']}")
                 if head:
                     st.markdown(H(f'<div class="memnote"><span>{e(" | ".join(head))}</span></div>'), unsafe_allow_html=True)
                 if plan["steps"]:

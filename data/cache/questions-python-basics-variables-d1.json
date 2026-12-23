@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.variables",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.variables-1-1",
+      "concept_id": "python-basics.variables",
+      "question": "What is x after this code runs? x = 5 x = x + 2",
+      "options": [
+        "2",
+        "Error: x is used twice",
+        "5",
+        "7"
+      ],
+      "answer": "7",
+      "difficulty": 1,
+      "explanation": "The right side runs first: x + 2 is 7, and that value is stored back in x."
+    },
+    {
+      "id": "python-basics.variables-1-2",
+      "concept_id": "python-basics.variables",
+      "question": "a = 3 b = a a = 10 What is b?",
+      "options": [
+        "13",
+        "Error",
+        "3",
+        "10"
+      ],
+      "answer": "3",
+      "difficulty": 1,
+      "explanation": "b was given the value of a at that moment. Reassigning a later does not change b."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

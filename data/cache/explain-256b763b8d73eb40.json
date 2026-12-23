@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "INNER JOIN",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "An inner join returns only the pairs that match on both sides of the join condition. If an order has a customer_id that no customer owns, that order disappears from the result. The common mistake is expecting unmatched rows to appear; for those you need a LEFT JOIN. Try the two-row customer and order example and count the matches before you run it.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

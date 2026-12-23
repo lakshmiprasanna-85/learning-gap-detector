@@ -8,3 +8,6 @@ data/*.db
 .streamlit/secrets.toml
 
 data/memory/
+
+# local student session log (privacy)
+data/sessions.json

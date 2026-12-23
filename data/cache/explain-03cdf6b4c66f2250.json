@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Carbon fixation",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "Carbon fixation means attaching inorganic carbon dioxide to an organic molecule so it can be used to build sugar. Rubisco does this by joining CO2 to RuBP, and the unstable six-carbon product splits into two 3-carbon molecules. The common mistake is thinking rubisco makes glucose directly, or forgetting that oxygen can compete with CO2 and cause photorespiration. Try naming the enzyme, the acceptor and the first stable product.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

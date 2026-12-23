@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.conditionals",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.conditionals-1-1",
+      "concept_id": "python-basics.conditionals",
+      "question": "x = 4 if x > 5: print(\"big\") else: print(\"small\") What prints?",
+      "options": [
+        "big",
+        "small",
+        "both",
+        "nothing"
+      ],
+      "answer": "small",
+      "difficulty": 1,
+      "explanation": "4 > 5 is False, so the else branch runs."
+    },
+    {
+      "id": "python-basics.conditionals-1-2",
+      "concept_id": "python-basics.conditionals",
+      "question": "What does this evaluate to? 3 > 2 and 2 > 5",
+      "options": [
+        "True",
+        "False",
+        "3",
+        "Error"
+      ],
+      "answer": "False",
+      "difficulty": 1,
+      "explanation": "and needs both parts to be True. The second part is False, so the whole expression is False."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

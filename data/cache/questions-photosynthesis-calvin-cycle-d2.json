@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.calvin-cycle",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.calvin-cycle-2-1",
+      "concept_id": "photosynthesis.calvin-cycle",
+      "question": "Does the Calvin cycle need light directly?",
+      "options": [
+        "Only at night",
+        "No, it needs oxygen",
+        "No, it needs ATP and NADPH from the light reactions",
+        "Yes, it absorbs photons itself"
+      ],
+      "answer": "No, it needs ATP and NADPH from the light reactions",
+      "difficulty": 2,
+      "explanation": "It is called light-independent because it uses the products of the light reactions, not light itself."
+    },
+    {
+      "id": "photosynthesis.calvin-cycle-2-2",
+      "concept_id": "photosynthesis.calvin-cycle",
+      "question": "What is regenerated so the Calvin cycle can keep fixing carbon?",
+      "options": [
+        "Water",
+        "Oxygen",
+        "Chlorophyll",
+        "RuBP"
+      ],
+      "answer": "RuBP",
+      "difficulty": 2,
+      "explanation": "RuBP is the five-carbon acceptor that combines with CO2 and is rebuilt on each turn."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

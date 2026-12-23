@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Functions",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A function is a named block of code that takes inputs and sends a result back with return. Parameters are the names inside the brackets, and the return value is what the caller receives. The common mistake is expecting print to send a value back; print only shows text, so a function without return gives None. Try storing the result of a print call in a variable and print that variable.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

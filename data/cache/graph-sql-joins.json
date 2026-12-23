@@ -1,0 +1,62 @@
+{
+  "kind": "concept_graph",
+  "topic": "SQL joins",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "graph": {
+    "topic": "SQL joins",
+    "concepts": [
+      {
+        "id": "sql-joins.tables-rows",
+        "name": "Tables, rows and columns",
+        "prerequisites": []
+      },
+      {
+        "id": "sql-joins.keys",
+        "name": "Primary and foreign keys",
+        "prerequisites": [
+          "sql-joins.tables-rows"
+        ]
+      },
+      {
+        "id": "sql-joins.inner-join",
+        "name": "INNER JOIN",
+        "prerequisites": [
+          "sql-joins.keys"
+        ]
+      },
+      {
+        "id": "sql-joins.left-join",
+        "name": "LEFT JOIN",
+        "prerequisites": [
+          "sql-joins.inner-join"
+        ]
+      },
+      {
+        "id": "sql-joins.right-join",
+        "name": "RIGHT JOIN",
+        "prerequisites": [
+          "sql-joins.inner-join"
+        ]
+      },
+      {
+        "id": "sql-joins.full-join",
+        "name": "FULL OUTER JOIN",
+        "prerequisites": [
+          "sql-joins.left-join",
+          "sql-joins.right-join"
+        ]
+      },
+      {
+        "id": "sql-joins.self-join",
+        "name": "Self join",
+        "prerequisites": [
+          "sql-joins.inner-join",
+          "sql-joins.keys"
+        ]
+      }
+    ]
+  },
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

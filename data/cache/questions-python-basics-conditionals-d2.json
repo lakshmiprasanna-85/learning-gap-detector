@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.conditionals",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.conditionals-2-1",
+      "concept_id": "python-basics.conditionals",
+      "question": "What prints? x = 0 if x: print(\"yes\") else: print(\"no\")",
+      "options": [
+        "yes",
+        "no",
+        "0",
+        "nothing"
+      ],
+      "answer": "no",
+      "difficulty": 2,
+      "explanation": "0 counts as false in a condition, so the else branch runs."
+    },
+    {
+      "id": "python-basics.conditionals-2-2",
+      "concept_id": "python-basics.conditionals",
+      "question": "What does this evaluate to? not (4 > 2 or 1 > 3)",
+      "options": [
+        "True",
+        "False",
+        "4",
+        "Error"
+      ],
+      "answer": "False",
+      "difficulty": 2,
+      "explanation": "4 > 2 is True, so the or is True. not True is False."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

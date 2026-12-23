@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.full-join",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.full-join-1-1",
+      "concept_id": "sql-joins.full-join",
+      "question": "What does a FULL OUTER JOIN return?",
+      "options": [
+        "Only matching rows",
+        "Only left rows",
+        "Only right rows",
+        "All rows from both tables, matched where possible"
+      ],
+      "answer": "All rows from both tables, matched where possible",
+      "difficulty": 1,
+      "explanation": "It keeps unmatched rows from both sides and fills the missing side with NULL."
+    },
+    {
+      "id": "sql-joins.full-join-1-2",
+      "concept_id": "sql-joins.full-join",
+      "question": "A has ids 1 and 2. B has ids 2 and 3. A FULL OUTER JOIN B ON A.id = B.id returns how many rows?",
+      "options": [
+        "3",
+        "4",
+        "1",
+        "2"
+      ],
+      "answer": "3",
+      "difficulty": 1,
+      "explanation": "There is a left-only row 1, a matched row 2, and a right-only row 3, so three rows."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

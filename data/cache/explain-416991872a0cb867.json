@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Tables, rows and columns",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A table is a grid: each row is one record, and each column is one field with a fixed type. A table with 10 rows and 4 columns holds 40 values, and a NULL means the value is missing rather than zero. The common mistake is mixing up rows and columns when counting or grouping. Try describing one row of a students table out loud as a sentence.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

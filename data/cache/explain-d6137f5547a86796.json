@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Conditionals",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "An if statement runs one block only when its condition is true. Python treats 0, an empty string and None as false, and almost everything else as true. The common mistake is using `=` where you need `==`, or forgetting that 0 is false. Try tracing `x = 0` through `if x:` and say which branch runs before you look at the answer.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

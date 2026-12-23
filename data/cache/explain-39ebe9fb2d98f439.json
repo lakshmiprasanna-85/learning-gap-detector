@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Self join",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A self join is one table joined to itself, using two aliases for the two roles. For example, employees e joins employees m on e.manager_id = m.id to show each employee with their manager. The common mistake is forgetting the aliases, or using an INNER JOIN and losing the boss whose manager_id is NULL. Try writing the aliases first, then the ON condition.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

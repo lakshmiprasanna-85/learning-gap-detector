@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.right-join",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.right-join-2-1",
+      "concept_id": "sql-joins.right-join",
+      "question": "orders has customer_id 1 and 3 customers has ids 1 and 2 How many rows does customers RIGHT JOIN orders return?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": "2",
+      "difficulty": 2,
+      "explanation": "Both orders are kept. The order for 1 matches. The order for 3 has no customer and gets NULLs. Two rows."
+    },
+    {
+      "id": "sql-joins.right-join-2-2",
+      "concept_id": "sql-joins.right-join",
+      "question": "Why do many teams write LEFT JOIN instead of RIGHT JOIN?",
+      "options": [
+        "RIGHT JOIN is not valid SQL",
+        "LEFT JOIN runs on more databases",
+        "RIGHT JOIN cannot use ON",
+        "Swapping the table order gives the same result and is easier to read"
+      ],
+      "answer": "Swapping the table order gives the same result and is easier to read",
+      "difficulty": 2,
+      "explanation": "A RIGHT JOIN can always be rewritten as a LEFT JOIN with the tables swapped, which most people find clearer."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

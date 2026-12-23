@@ -70,13 +70,13 @@ def fixture():
 
     P, Q, B, D, C = "Python basics", "SQL joins", "Photosynthesis", "Data structures", "C programming"
     ids = {}
-    ids["py_loops_w"] = add("weak_concept", "loops", "root gap", "Loops", P, "loops", 3)
-    ids["py_loops_m"] = add("misconception", "loops", "chose '1 2 3' instead of '0 1 2' in: for i in range(3)", "Loops", P, "loops", 3)
-    ids["py_rec_w"] = add("weak_concept", "recursion", "weak: depends on Functions", "Recursion", P, "recursion", 3)
-    ids["py_fun_w"] = add("weak_concept", "functions", "root gap", "Functions", P, "functions", 3)
-    ids["py_fun_m"] = add("misconception", "functions", "chose '6' instead of '8' in: def f(a): return a * 2", "Functions", P, "functions", 3)
-    ids["py_lst_w"] = add("weak_concept", "lists", "improving", "Lists", P, "lists", 5)
-    ids["py_var_w"] = add("weak_concept", "variables", "root gap", "Variables", P, "variables", 40, status="resolved")
+    ids["py_loops_w"] = add("weak_concept", "python-basics.loops", "root gap", "Loops", P, "python-basics.loops", 3)
+    ids["py_loops_m"] = add("misconception", "python-basics.loops", "chose '1 2 3' instead of '0 1 2' in: for i in range(3)", "Loops", P, "python-basics.loops", 3)
+    ids["py_rec_w"] = add("weak_concept", "python-basics.recursion", "weak: depends on Functions", "Recursion", P, "python-basics.recursion", 3)
+    ids["py_fun_w"] = add("weak_concept", "python-basics.functions", "root gap", "Functions", P, "python-basics.functions", 3)
+    ids["py_fun_m"] = add("misconception", "python-basics.functions", "chose '6' instead of '8' in: def f(a): return a * 2", "Functions", P, "python-basics.functions", 3)
+    ids["py_lst_w"] = add("weak_concept", "python-basics.lists", "improving", "Lists", P, "python-basics.lists", 5)
+    ids["py_var_w"] = add("weak_concept", "python-basics.variables", "root gap", "Variables", P, "python-basics.variables", 40, status="resolved")
     ids["py_hist"] = add("history", "history:a1", "Python basics: 4/9 correct; root gap: Loops, Functions", "Python basics", P, "", 5)
 
     ids["sq_key_w"] = add("weak_concept", "sql-joins.keys", "root gap", "Primary and foreign keys", Q, "sql-joins.keys", 6)
@@ -102,11 +102,11 @@ def fixture():
 
     ids["pref_lang"] = add("preference", "language", "Telugu", "language", source="stated", conf=0.9, days=12)
     ids["pref_fmt"] = add("preference", "format", "short examples", "format", source="stated", conf=0.9, days=12)
-    ids["goal"] = add("goal", "goal", "crack Amazon placements", "goal", source="stated", conf=0.9, days=12)
+    ids["goal"] = add("goal", "goal", "crack campus placements", "goal", source="stated", conf=0.9, days=12)
     return s, ids
 
 
-PY = ["variables", "conditionals", "loops", "functions", "lists", "recursion"]
+PY = ["python-basics.variables", "python-basics.conditionals", "python-basics.loops", "python-basics.functions", "python-basics.lists", "python-basics.recursion"]
 SQ = ["sql-joins.keys", "sql-joins.inner-join", "sql-joins.left-join", "sql-joins.group-by"]
 
 
@@ -117,11 +117,11 @@ def queries():
          dict(task="diagnose", topic="Python basics", concepts=PY),
          {"py_loops_w", "py_rec_w", "py_fun_w", "py_lst_w", "py_hist"}),
         ("explain Loops",
-         dict(task="explain", topic="Python basics", concepts=["loops"], related=["variables", "conditionals"],
+         dict(task="explain", topic="Python basics", concepts=["python-basics.loops"], related=["python-basics.variables", "python-basics.conditionals"],
               text="what does for i in range(3) print"),
          {"py_loops_m", "py_loops_w", "pref_lang", "pref_fmt"}),
         ("explain Recursion",
-         dict(task="explain", topic="Python basics", concepts=["recursion"], related=["functions", "conditionals"],
+         dict(task="explain", topic="Python basics", concepts=["python-basics.recursion"], related=["python-basics.functions", "python-basics.conditionals"],
               text="base case of a recursive function"),
          {"py_rec_w", "py_fun_w", "py_fun_m", "pref_lang", "pref_fmt"}),
         ("explain Inner join",
@@ -219,7 +219,7 @@ def eval_updates():
 
     s = MemoryStore("u", persist=False)
     s.upsert("goal", "goal", "learn python", source="inferred", now=T0)
-    it, a = s.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0 + DAY)
+    it, a = s.upsert("goal", "goal", "crack campus placements", source="stated", now=T0 + DAY)
     case("stated value replaces an inferred one", a == "updated" and it["source"] == "stated")
 
     s = MemoryStore("u", persist=False)
@@ -266,7 +266,7 @@ def eval_deletes():
     tmp = tempfile.mkdtemp()
     s = MemoryStore("Delete Test", directory=tmp)
     a, _ = s.upsert("preference", "language", "Telugu", source="stated", now=T0)
-    b, _ = s.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0)
+    b, _ = s.upsert("goal", "goal", "crack campus placements", source="stated", now=T0)
     c, _ = s.upsert("weak_concept", "loops", "root gap", concept_id="loops", topic="Python basics", now=T0)
     s.set_sharing(a["id"], ["study_planner"])
     q = dict(task="explain", topic="Python basics", concepts=["loops"])
@@ -297,7 +297,7 @@ def eval_sharing():
     title("4. SHARING: an agent only sees what it is allowed to see")
     s = MemoryStore("share", persist=False)
     lang, _ = s.upsert("preference", "language", "Telugu", source="stated", now=T0)
-    goal, _ = s.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0)
+    goal, _ = s.upsert("goal", "goal", "crack campus placements", source="stated", now=T0)
     weak, _ = s.upsert("weak_concept", "loops", "root gap", concept_id="loops", topic="Python basics", now=T0)
     plan_q = dict(task="plan", topic="Python basics", concepts=["loops"])
 
@@ -316,11 +316,11 @@ def eval_sharing():
     s.set_sharing(lang["id"], ["study_planner", "gap_detector"])
     hard("owner is never listed in shared_with", s.get(lang["id"])["shared_with"] == ["study_planner"])
     hard("context for another agent contains no unshared facts",
-         "Amazon" not in build_context(retrieve(s, plan_q, agent="study_planner", now=T0)))
+         "campus" not in build_context(retrieve(s, plan_q, agent="study_planner", now=T0)))
 
     # the second agent (study planner) only plans from what was shared with it
     p = MemoryStore("planner", persist=False)
-    g, _ = p.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0)
+    g, _ = p.upsert("goal", "goal", "crack campus placements", source="stated", now=T0)
     lp, _ = p.upsert("weak_concept", "loops", "root gap", label="Loops", topic="Python basics", concept_id="loops", now=T0)
     fn, _ = p.upsert("weak_concept", "functions", "root gap", label="Functions", topic="Python basics", concept_id="functions", now=T0)
     lang, _ = p.upsert("preference", "language", "Telugu", source="stated", now=T0)
@@ -331,12 +331,12 @@ def eval_sharing():
     text = str(plan)
     hard("planner plans only the shared weak spot", [x["title"] for x in plan["steps"]][0] == "Review Loops"
          and "Functions" not in text)
-    hard("planner never sees an unshared goal or language", "Amazon" not in text and "Telugu" not in text)
+    hard("planner never sees an unshared goal or language", "campus" not in text and "Telugu" not in text)
     p.set_sharing(g["id"], ["study_planner"])
     p.set_sharing(lang["id"], ["study_planner"])
     plan = build_plan(p)
     hard("after sharing, the planner uses the goal and language",
-         plan["goal"] == "crack Amazon placements" and "Telugu" in plan["steps"][0]["detail"])
+         plan["goal"] == "crack campus placements" and "Telugu" in plan["steps"][0]["detail"])
     p.delete(lp["id"])
     hard("a deleted memory disappears from the plan", "Loops" not in str(build_plan(p)))
 
@@ -365,7 +365,7 @@ def eval_portability():
     a.upsert("preference", "language", "Telugu", source="stated", now=T0)
     b = MemoryStore("b", persist=False)
     b.upsert("preference", "language", "Hindi", source="stated", now=T0 + DAY)
-    b.upsert("goal", "goal", "crack Amazon placements", source="stated", now=T0)
+    b.upsert("goal", "goal", "crack campus placements", source="stated", now=T0)
     a.import_json(b.export_json(), mode="merge")
     hard("merge keeps the newer value and adds new facts, no duplicates",
          a.find("preference", "language")["value"] == "Hindi" and a.find("goal", "goal") is not None and len(a) == 2)
@@ -418,7 +418,7 @@ def eval_portability():
 
 EXTRACT_CASES = [
     ("Please explain in Telugu", {("preference", "language", "telugu")}),
-    ("I want to crack Amazon placements", {("goal", "goal", "crack amazon placements")}),
+    ("I want to crack campus placements", {("goal", "goal", "crack campus placements")}),
     ("I prefer short examples", {("preference", "format", "short examples")}),
     ("Explain things step by step please", {("preference", "format", "step by step")}),
     ("My goal is to clear GATE", {("goal", "goal", "clear gate")}),
@@ -523,9 +523,9 @@ def run_session(topic, roots, store, use_memory, retest_fixed=False, now=T0):
 
 # true root gaps per session; the student improves, regresses and improves again
 SCHEDULE = [
-    ({"conditionals"}, False), ({"conditionals"}, True), ({"conditionals"}, False), (set(), False),
-    ({"functions"}, False), ({"functions"}, False), ({"functions", "loops"}, False), ({"loops"}, False),
-    (set(), False), ({"variables"}, False),
+    ({"python-basics.conditionals"}, False), ({"python-basics.conditionals"}, True), ({"python-basics.conditionals"}, False), (set(), False),
+    ({"python-basics.functions"}, False), ({"python-basics.functions"}, False), ({"python-basics.functions", "python-basics.loops"}, False), ({"python-basics.loops"}, False),
+    (set(), False), ({"python-basics.variables"}, False),
 ]
 
 
@@ -540,7 +540,7 @@ def eval_consistency():
         if n == 1:
             remember_profile(store, "Please explain in Telugu", now=now, llm_module=object())
         if n == 3:
-            remember_profile(store, "I want to crack Amazon placements", now=now, llm_module=object())
+            remember_profile(store, "I want to crack campus placements", now=now, llm_module=object())
         if n == 5:
             remember_profile(store, "Please explain in Hindi", now=now, llm_module=object())
         if n == 8:
@@ -558,12 +558,19 @@ def eval_consistency():
         resolved = {i["key"] for i in store.list("weak_concept", "resolved")}
         roots_mem = {i["key"] for i in store.list("weak_concept", "active") if i["value"] == "root gap"}
         keys = [(i["type"], i["key"]) for i in store.list()]
-        ok = (active == wrong
-              and roots_mem == (roots if not retest else set())
-              and not (resolved & active)
-              and len(keys) == len(set(keys)))
-        if retest:   # after a successful re-test everything is "improving", still tracked
-            ok = ok and all(i["value"] == "improving" for i in store.list("weak_concept", "active"))
+        if retest:
+            # A re-test now asks up to two questions per weak concept, so a
+            # student who has learned it should close every diagnosed gap.
+            ok = (not active
+                  and roots_mem == set()
+                  and wrong <= resolved
+                  and not (resolved & active)
+                  and len(keys) == len(set(keys)))
+        else:
+            ok = (active == wrong
+                  and roots_mem == roots
+                  and not (resolved & active)
+                  and len(keys) == len(set(keys)))
         all_ok &= ok
         print(f"   session {n:>2}: true gaps {sorted(roots) or '-'!s:<24} memory active={len(active)} "
               f"resolved={len(resolved)}  {'ok' if ok else 'MISMATCH'}")
@@ -577,7 +584,7 @@ def eval_consistency():
     hard("a later guess did not overwrite the stated language", lang[0]["value"] != "English")
     goal = [i for i in store.list("goal")]
     hard("goal is stored once and updated when it changes",
-         len(goal) == 1 and goal[0]["value"] == "clear GATE" and goal[0]["versions"][-1]["value"] == "crack Amazon placements")
+         len(goal) == 1 and goal[0]["value"] == "clear GATE" and goal[0]["versions"][-1]["value"] == "crack campus placements")
     store.refresh_staleness(now=T0 + 400 * DAY)
     hard("a year later, unconfirmed gaps are stale (kept but discounted)",
          all(i["status"] != "active" for i in store.list("weak_concept") if i["status"] != "resolved"))
@@ -600,10 +607,10 @@ def questions_until_found(asked_order, roots):
 def eval_personalization():
     title("8. PERSONALIZATION: does memory help the agent find the gaps faster?")
     topic = "Python basics"
-    same = [{"conditionals"}, {"functions"}, {"loops"}, {"recursion"}, {"lists"}, {"variables"},
-            {"functions", "loops"}, {"conditionals", "functions"}]
-    changed = [({"conditionals"}, {"recursion"}), ({"loops"}, {"functions"}), ({"functions"}, {"lists"}),
-               ({"variables"}, {"conditionals"}), ({"recursion"}, {"loops"}), ({"lists"}, {"functions"})]
+    same = [{"python-basics.conditionals"}, {"python-basics.functions"}, {"python-basics.loops"}, {"python-basics.recursion"}, {"python-basics.lists"}, {"python-basics.variables"},
+            {"python-basics.functions", "python-basics.loops"}, {"python-basics.conditionals", "python-basics.functions"}]
+    changed = [({"python-basics.conditionals"}, {"python-basics.recursion"}), ({"python-basics.loops"}, {"python-basics.functions"}), ({"python-basics.functions"}, {"python-basics.lists"}),
+               ({"python-basics.variables"}, {"python-basics.conditionals"}), ({"python-basics.recursion"}, {"python-basics.loops"}), ({"python-basics.lists"}, {"python-basics.functions"})]
 
     def measure(remembered, truth):
         store = MemoryStore("p", persist=False)
@@ -629,8 +636,8 @@ def eval_personalization():
     # Did the explanation prompt get the right personal context?
     store, ids = fixture()
     cases = [
-        ("loops", ["variables", "conditionals"], "Python basics", ["Telugu", "short examples", "1 2 3"]),
-        ("functions", ["variables"], "Python basics", ["Telugu", "short examples", "'6' instead of '8'"]),
+        ("python-basics.loops", ["python-basics.variables", "python-basics.conditionals"], "Python basics", ["Telugu", "short examples", "1 2 3"]),
+        ("python-basics.functions", ["python-basics.variables"], "Python basics", ["Telugu", "short examples", "'6' instead of '8'"]),
         ("sql-joins.inner-join", ["sql-joins.keys"], "SQL joins", ["Telugu", "short examples", "unmatched rows"]),
         ("photosynthesis.light-reactions", [], "Photosynthesis", ["Telugu", "short examples", "make glucose"]),
     ]
@@ -642,7 +649,7 @@ def eval_personalization():
         ctx = build_context(retrieve(store, dict(task="explain", topic=topic_, concepts=[cid], related=rel), now=T0))
         need += len(wants)
         hit += sum(1 for w in wants if w in ctx)
-        leaks += sum(1 for w in other_topics[topic_] if w in ctx) + (1 if "Amazon" in ctx else 0)
+        leaks += sum(1 for w in other_topics[topic_] if w in ctx) + (1 if "campus" in ctx else 0)
     print(f"   explain-prompt context: language + format + this concept's misconception present "
           f"{hit}/{need}, leaked facts from other topics: {leaks}")
     hard("explain context carries language, format and the right misconception", hit == need, f"{hit}/{need}")

@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.tables-rows",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.tables-rows-1-1",
+      "concept_id": "sql-joins.tables-rows",
+      "question": "In a relational table, what is a row?",
+      "options": [
+        "A type of join",
+        "One record with a value for every column",
+        "A named column",
+        "The table name"
+      ],
+      "answer": "One record with a value for every column",
+      "difficulty": 1,
+      "explanation": "A row is one record. A column is one field shared by every record."
+    },
+    {
+      "id": "sql-joins.tables-rows-1-2",
+      "concept_id": "sql-joins.tables-rows",
+      "question": "A students table has 4 columns and 10 rows. How many values does the table hold?",
+      "options": [
+        "40",
+        "4",
+        "10",
+        "14"
+      ],
+      "answer": "40",
+      "difficulty": 1,
+      "explanation": "Every row has one value per column, so 10 rows x 4 columns = 40 values."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

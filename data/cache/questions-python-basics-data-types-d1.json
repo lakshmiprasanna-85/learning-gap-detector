@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "python-basics.data-types",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "python-basics.data-types-1-1",
+      "concept_id": "python-basics.data-types",
+      "question": "What is the type of 7 in Python?",
+      "options": [
+        "bool",
+        "int",
+        "str",
+        "float"
+      ],
+      "answer": "int",
+      "difficulty": 1,
+      "explanation": "Whole numbers without a decimal point are int values."
+    },
+    {
+      "id": "python-basics.data-types-1-2",
+      "concept_id": "python-basics.data-types",
+      "question": "What does len(\"hello\") return?",
+      "options": [
+        "Error",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": "5",
+      "difficulty": 1,
+      "explanation": "len counts the characters in the string, and hello has five."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

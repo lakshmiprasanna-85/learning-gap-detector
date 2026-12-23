@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "Light-dependent reactions",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "The light-dependent reactions happen in the thylakoid membrane and use light to split water. That releases oxygen and produces ATP and NADPH for the next stage. The common mistake is thinking the light reactions make glucose; they only make the energy carriers, and the Calvin cycle builds the sugar. Try saying the inputs and outputs out loud: water and light in, oxygen, ATP and NADPH out.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

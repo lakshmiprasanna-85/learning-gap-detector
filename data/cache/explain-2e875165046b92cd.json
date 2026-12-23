@@ -1,0 +1,11 @@
+{
+  "kind": "explanation",
+  "concept_name": "FULL OUTER JOIN",
+  "weak_reason": "root gap",
+  "memory_context_sha256": "",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "explanation": "A full outer join keeps all rows from both tables, matching where it can and filling the missing side with NULL. With A ids 1 and 2 and B ids 2 and 3, you get three rows: left-only 1, matched 2, and right-only 3. The common mistake is assuming every database supports it directly; older MySQL needs a LEFT JOIN UNION a RIGHT JOIN. Try drawing the three rows before you write the query.",
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

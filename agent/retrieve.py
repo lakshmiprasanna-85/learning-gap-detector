@@ -108,7 +108,7 @@ def retrieve(store, query, agent=DEFAULT_AGENT, k=DEFAULT_K, now=None, include_r
 def build_context(items):
     """
     One compact line for the LLM prompt, e.g.
-      Student memory: weak: Loops (root gap) | language: Telugu | goal: crack Amazon placements
+      Student memory: weak: Loops (root gap) | language: Hindi | goal: crack campus placements
     `items` can be memory items or (score, item) pairs. Empty memory -> "" (costs 0 tokens).
     """
     items = [x[1] if isinstance(x, tuple) else x for x in items]

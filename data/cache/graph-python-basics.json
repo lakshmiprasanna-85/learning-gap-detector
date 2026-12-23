@@ -1,0 +1,65 @@
+{
+  "kind": "concept_graph",
+  "topic": "Python basics",
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "graph": {
+    "topic": "Python basics",
+    "concepts": [
+      {
+        "id": "python-basics.variables",
+        "name": "Variables",
+        "prerequisites": []
+      },
+      {
+        "id": "python-basics.data-types",
+        "name": "Data types",
+        "prerequisites": [
+          "python-basics.variables"
+        ]
+      },
+      {
+        "id": "python-basics.conditionals",
+        "name": "Conditionals",
+        "prerequisites": [
+          "python-basics.variables",
+          "python-basics.data-types"
+        ]
+      },
+      {
+        "id": "python-basics.loops",
+        "name": "Loops",
+        "prerequisites": [
+          "python-basics.variables",
+          "python-basics.conditionals"
+        ]
+      },
+      {
+        "id": "python-basics.functions",
+        "name": "Functions",
+        "prerequisites": [
+          "python-basics.variables",
+          "python-basics.data-types"
+        ]
+      },
+      {
+        "id": "python-basics.lists",
+        "name": "Lists",
+        "prerequisites": [
+          "python-basics.variables",
+          "python-basics.loops"
+        ]
+      },
+      {
+        "id": "python-basics.recursion",
+        "name": "Recursion",
+        "prerequisites": [
+          "python-basics.functions",
+          "python-basics.conditionals"
+        ]
+      }
+    ]
+  },
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

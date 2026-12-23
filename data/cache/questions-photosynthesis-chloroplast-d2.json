@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.chloroplast",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.chloroplast-2-1",
+      "concept_id": "photosynthesis.chloroplast",
+      "question": "Which part of the chloroplast holds the chlorophyll for the light reactions?",
+      "options": [
+        "Cell wall",
+        "Thylakoid membrane",
+        "Stroma",
+        "Outer membrane"
+      ],
+      "answer": "Thylakoid membrane",
+      "difficulty": 2,
+      "explanation": "Light-harvesting chlorophyll sits in the thylakoid membranes. The stroma is the fluid around them."
+    },
+    {
+      "id": "photosynthesis.chloroplast-2-2",
+      "concept_id": "photosynthesis.chloroplast",
+      "question": "Why do most leaves look green?",
+      "options": [
+        "Leaves contain green sugar",
+        "Green light carries no energy",
+        "Chlorophyll reflects green light more than it absorbs it",
+        "Chlorophyll absorbs green light best"
+      ],
+      "answer": "Chlorophyll reflects green light more than it absorbs it",
+      "difficulty": 2,
+      "explanation": "Chlorophyll uses red and blue light strongly and reflects much of the green band."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

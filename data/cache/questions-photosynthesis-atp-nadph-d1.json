@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.atp-nadph",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.atp-nadph-1-1",
+      "concept_id": "photosynthesis.atp-nadph",
+      "question": "What is the job of ATP and NADPH in photosynthesis?",
+      "options": [
+        "Absorb light",
+        "Open stomata",
+        "Carry energy and electrons to the Calvin cycle",
+        "Split water"
+      ],
+      "answer": "Carry energy and electrons to the Calvin cycle",
+      "difficulty": 1,
+      "explanation": "They are made in the light reactions and used to build sugar in the Calvin cycle."
+    },
+    {
+      "id": "photosynthesis.atp-nadph-1-2",
+      "concept_id": "photosynthesis.atp-nadph",
+      "question": "Which molecule is the main electron carrier made in the light reactions?",
+      "options": [
+        "Glucose",
+        "Oxygen",
+        "NADPH",
+        "ATP"
+      ],
+      "answer": "NADPH",
+      "difficulty": 1,
+      "explanation": "NADPH carries high-energy electrons, while ATP carries chemical energy."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

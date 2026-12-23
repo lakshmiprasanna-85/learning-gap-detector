@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "sql-joins.self-join",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "sql-joins.self-join-2-1",
+      "concept_id": "sql-joins.self-join",
+      "question": "employees(id, name, manager_id), and the boss has manager_id NULL. Which join keeps the boss in the result?",
+      "options": [
+        "No join can keep the boss",
+        "LEFT JOIN employees m ON e.manager_id = m.id",
+        "INNER JOIN employees m ON e.manager_id = m.id",
+        "CROSS JOIN"
+      ],
+      "answer": "LEFT JOIN employees m ON e.manager_id = m.id",
+      "difficulty": 2,
+      "explanation": "The boss has no manager row to match, so an INNER JOIN drops them. A LEFT JOIN keeps them with a NULL manager name."
+    },
+    {
+      "id": "sql-joins.self-join-2-2",
+      "concept_id": "sql-joins.self-join",
+      "question": "Why must you use aliases in a self join?",
+      "options": [
+        "SQL forbids duplicate table names",
+        "Aliases make the query faster",
+        "The ON clause requires a number",
+        "The same table name would otherwise be ambiguous"
+      ],
+      "answer": "The same table name would otherwise be ambiguous",
+      "difficulty": 2,
+      "explanation": "Aliases let the database tell the two roles, e and m, apart when you write column names."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

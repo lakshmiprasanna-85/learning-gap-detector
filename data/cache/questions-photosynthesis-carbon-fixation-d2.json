@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.carbon-fixation",
+  "difficulty": 2,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.carbon-fixation-2-1",
+      "concept_id": "photosynthesis.carbon-fixation",
+      "question": "RuBP plus CO2, catalysed by rubisco, gives which unstable product?",
+      "options": [
+        "Oxygen and water",
+        "NADPH",
+        "Two 3-carbon molecules (3-PGA)",
+        "One 6-carbon sugar"
+      ],
+      "answer": "Two 3-carbon molecules (3-PGA)",
+      "difficulty": 2,
+      "explanation": "The six-carbon intermediate splits immediately into two 3-phosphoglycerate molecules."
+    },
+    {
+      "id": "photosynthesis.carbon-fixation-2-2",
+      "concept_id": "photosynthesis.carbon-fixation",
+      "question": "What happens when oxygen binds to rubisco instead of carbon dioxide?",
+      "options": [
+        "Nothing happens",
+        "Photorespiration, which wastes energy and carbon",
+        "More sugar is made",
+        "Oxygen becomes glucose"
+      ],
+      "answer": "Photorespiration, which wastes energy and carbon",
+      "difficulty": 2,
+      "explanation": "Oxygen competes with CO2 at rubisco, and the rescue pathway consumes ATP and releases CO2."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

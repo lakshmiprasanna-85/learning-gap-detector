@@ -1,0 +1,39 @@
+{
+  "kind": "questions",
+  "concept_id": "photosynthesis.limiting-factors",
+  "difficulty": 1,
+  "generated_by": "curated",
+  "model": "hand-written demo set",
+  "questions": [
+    {
+      "id": "photosynthesis.limiting-factors-1-1",
+      "concept_id": "photosynthesis.limiting-factors",
+      "question": "What is a limiting factor in photosynthesis?",
+      "options": [
+        "A type of pigment",
+        "A condition in shortest supply that sets the rate",
+        "Any factor that never changes",
+        "The final product"
+      ],
+      "answer": "A condition in shortest supply that sets the rate",
+      "difficulty": 1,
+      "explanation": "The requirement in shortest supply caps the overall rate."
+    },
+    {
+      "id": "photosynthesis.limiting-factors-1-2",
+      "concept_id": "photosynthesis.limiting-factors",
+      "question": "Which of these can limit the rate of photosynthesis?",
+      "options": [
+        "Light intensity",
+        "Number of leaves on the plant",
+        "Soil colour",
+        "Plant height"
+      ],
+      "answer": "Light intensity",
+      "difficulty": 1,
+      "explanation": "Light intensity, CO2 concentration and temperature are the classic limiting factors."
+    }
+  ],
+  "schema_version": 1,
+  "cached_at": "2026-12-23T01:01:09"
+}

@@ -6,7 +6,7 @@ One JSON file per student: data/memory/<student>.json
 A memory item is one small fact about the student:
     weak_concept   "Loops" is a weak spot (value: "root gap" / "weak: depends on X" / "improving")
     misconception  a specific wrong belief seen in an answer
-    goal           e.g. "crack Amazon placements"
+    goal           e.g. "crack campus placements"
     preference     e.g. language = Telugu, format = short examples
     history        one-line summary of a past session
 
